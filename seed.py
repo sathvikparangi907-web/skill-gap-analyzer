@@ -35,6 +35,8 @@ ROLES = [
      {"Kotlin": I, "Android": I, "REST APIs": I, "Git": I, "Java": B, "SQL": B}),
     ("QA Engineer", "Checks that software works before people get it, by hand and with automated tests.",
      {"Software Testing": I, "Selenium": I, "Python": I, "Git": I, "SQL": B, "REST APIs": B, "CI/CD": B, "Agile": B}),
+    ("UI/UX Designer", "Designs how an app looks and makes it easy to use.",
+     {"UX Design": I, "Figma": I, "Accessibility": B, "HTML": B, "CSS": B}),
 ]
 
 # skill, difficulty, course, provider, duration, link, description
@@ -260,4 +262,18 @@ COURSES = [
     ("Agile", B, "Agile with Jira: Plan and Track Sprint Work", "Atlassian, Coursera", "1 week at 10 hours a week",
      "https://www.coursera.org/learn/agile-atlassian-jira",
      "The ideas behind scrum and kanban, practised on boards in Jira."),
+    ("UX Design", B, "Google UX Design", "Google, Coursera", "6 months at 10 hours a week",
+     "https://www.coursera.org/professional-certificates/google-ux-design",
+     "Research, wireframes, prototypes and usability studies. You finish with a portfolio of three projects."),
+    ("UX Design", I, "Interaction Design", "University of California San Diego, Coursera", "3 months at 10 hours a week",
+     "https://www.coursera.org/specializations/interaction-design",
+     "Coming up with ideas, prototyping them quickly and learning from the people who try them."),
+    ("Figma", B, "Figma Design for beginners", "Figma", "Self-paced",
+     "https://help.figma.com/hc/en-us/sections/30880632542743-Figma-Design-for-beginners",
+     "Design a portfolio website from scratch, with frames, auto layout, components and a prototype."),
+    ("Figma", I, "Introduction to design systems", "Figma", "Self-paced",
+     "https://help.figma.com/hc/en-us/sections/14548397990423-Course-Introduction-to-design-systems",
+     "Define, build, document and look after a set of shared styles and components."),
+    ("Accessibility", B, "Learn Accessibility", "web.dev", "Self-paced", "https://web.dev/learn/accessibility",
+     "Structure, keyboard use, colour, forms and testing, so that everyone can use a website."),
 ]

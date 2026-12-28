@@ -47,7 +47,9 @@ SKILLS = {
     "Networking": ("computer networks", "computer networking", "tcp/ip"),
     "Cybersecurity": ("cyber security", "information security", "network security"),
     "Software Testing": ("manual testing", "automation testing", "test automation", "unit testing"),
-    "Selenium": ("selenium webdriver",), "Figma": (), "Agile": ("scrum",),
+    "Selenium": ("selenium webdriver",), "Agile": ("scrum",),
+    "UX Design": ("ux", "ui/ux", "ui design", "user experience", "wireframing"), "Figma": (),
+    "Accessibility": ("a11y", "wcag"),
 }
 CANONICAL = {word.casefold(): name for name, aliases in SKILLS.items() for word in (name, *aliases)}
 
@@ -155,7 +157,8 @@ def _docx_text(file):
 # Skills and job words -> what people search for that is close to them. When a search should have
 # found something, add its word here.
 NEARBY = {
-    ("HTML", "CSS", "JavaScript", "frontend"): "web website ui ux designer design graphic wordpress figma angular vue",
+    ("HTML", "CSS", "JavaScript", "frontend"): "web website wordpress angular vue",
+    ("UX Design", "Figma", "designer"): "design designer graphic",
     ("REST APIs", "SQL", "Git", "developer"): "software programmer programming coder coding php net ruby c c++ c# go",
     ("Kotlin", "Android", "REST APIs", "developer"): "mobile phone app application ios swift flutter",
     ("Java",): "game enterprise",

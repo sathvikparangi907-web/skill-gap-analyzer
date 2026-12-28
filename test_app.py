@@ -69,6 +69,7 @@ class Analysis(unittest.TestCase):
     def test_aliases_and_symbols(self):
         self.assertEqual(set(self.found("Published two apps with Jetpack Compose")), {"Android"})
         self.assertEqual(set(self.found("Wrote unit testing guides")), {"Software Testing"})
+        self.assertEqual(set(self.found("Skills: UI/UX, Figma")), {"UX Design", "Figma"})
         self.assertEqual(set(self.found("Languages: C, C++, C#, R and Go\nHTML5/CSS3, Node.js, MySQL\nmachine\nlearning")),
                          {"C", "C++", "C#", "R", "Go", "HTML", "CSS", "Node.js", "SQL", "Machine Learning"})
 
@@ -140,6 +141,8 @@ class Analysis(unittest.TestCase):
             "data science": ["Data Scientist"],
             "data engineering": ["Data Engineer"],
             "QA": ["QA Engineer"],
+            "UI designer": ["UI/UX Designer"],
+            "UX": ["UI/UX Designer"],
             "ML engineer": ["Machine Learning Engineer"],   # an abbreviation
             "data sceintist": ["Data Scientist"],           # a typo
             "Senior Java Developer job": ["Java Developer"],
@@ -148,7 +151,9 @@ class Analysis(unittest.TestCase):
 
     def test_job_search_suggests_the_closest_jobs(self):
         for query, best in {
-            "web designer": "Frontend Developer",
+            "web designer": "UI/UX Designer",
+            "graphic designer": "UI/UX Designer",
+            "wordpress developer": "Frontend Developer",
             "cloud architect": "Cloud Engineer",
             "site reliability engineer": "DevOps Engineer",
             "ethical hacker": "Cybersecurity Analyst",
@@ -271,7 +276,7 @@ class Site(unittest.TestCase):
 
         page = client.get("/jobs?q=web+designer").text
         self.assertIn("We don't have \u201cweb designer\u201d yet", html.unescape(page))
-        self.assertEqual(self.listed(page)[0], "Frontend Developer")
+        self.assertEqual(self.listed(page)[:2], ["UI/UX Designer", "Frontend Developer"])
         self.assertNotIn("Data Analyst", self.listed(page))
         self.assertIn("JavaScript, HTML, CSS, React, TypeScript, Git, REST APIs", page)  # to compare them by
 
@@ -292,8 +297,8 @@ class Site(unittest.TestCase):
         places = self.scene(self.client().get("/jobs?q=web+designer").text)["places"]
         self.assertEqual(sorted(p["name"] for p in places), sorted(name for name, *_ in seed.ROLES))
         lit = {p["name"]: p["lit"] for p in places}
-        self.assertEqual(lit["Frontend Developer"], 1)
-        self.assertGreater(lit["Full Stack Developer"], 0)
+        self.assertEqual(lit["UI/UX Designer"], 1)
+        self.assertGreater(lit["Frontend Developer"], 0)
         self.assertEqual(lit["Data Analyst"], 0)
         for quiet in ("/jobs", "/jobs?q=chef"):  # nothing found, so nothing stands out
             self.assertEqual({p["lit"] for p in self.scene(self.client().get(quiet).text)["places"]}, {0}, quiet)
