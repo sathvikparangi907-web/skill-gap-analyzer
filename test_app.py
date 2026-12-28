@@ -68,6 +68,7 @@ class Analysis(unittest.TestCase):
 
     def test_aliases_and_symbols(self):
         self.assertEqual(set(self.found("Published two apps with Jetpack Compose")), {"Android"})
+        self.assertEqual(set(self.found("Wrote unit testing guides")), {"Software Testing"})
         self.assertEqual(set(self.found("Languages: C, C++, C#, R and Go\nHTML5/CSS3, Node.js, MySQL\nmachine\nlearning")),
                          {"C", "C++", "C#", "R", "Go", "HTML", "CSS", "Node.js", "SQL", "Machine Learning"})
 
@@ -138,6 +139,7 @@ class Analysis(unittest.TestCase):
             "data analytics": ["Data Analyst"],             # the field instead of the person
             "data science": ["Data Scientist"],
             "data engineering": ["Data Engineer"],
+            "QA": ["QA Engineer"],
             "ML engineer": ["Machine Learning Engineer"],   # an abbreviation
             "data sceintist": ["Data Scientist"],           # a typo
             "Senior Java Developer job": ["Java Developer"],
@@ -172,7 +174,11 @@ class Analysis(unittest.TestCase):
             "C": "Backend Developer",
             "tensorflow": "Machine Learning Engineer",
             "SOC analyst": "Cybersecurity Analyst",
-            "penetration tester": "Cybersecurity Analyst",
+            "software tester": "QA Engineer",
+            "automation testing": "QA Engineer",
+            "quality assurance": "QA Engineer",
+            "SDET": "QA Engineer",
+            "penetration tester": "Cybersecurity Analyst",  # another kind of tester
         }.items():
             found, jobs = analysis.closest_jobs(query, seed.ROLES)
             self.assertEqual((found, jobs[:1]), (False, [best]), f"{query}: {jobs}")

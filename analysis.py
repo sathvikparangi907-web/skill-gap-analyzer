@@ -46,7 +46,8 @@ SKILLS = {
     "Data Structures and Algorithms": ("data structures", "data structures & algorithms", "dsa"),
     "Networking": ("computer networks", "computer networking", "tcp/ip"),
     "Cybersecurity": ("cyber security", "information security", "network security"),
-    "Figma": (), "Agile": ("scrum",),
+    "Software Testing": ("manual testing", "automation testing", "test automation", "unit testing"),
+    "Selenium": ("selenium webdriver",), "Figma": (), "Agile": ("scrum",),
 }
 CANONICAL = {word.casefold(): name for name, aliases in SKILLS.items() for word in (name, *aliases)}
 
@@ -159,7 +160,8 @@ NEARBY = {
     ("Kotlin", "Android", "REST APIs", "developer"): "mobile phone app application ios swift flutter",
     ("Java",): "game enterprise",
     ("AWS", "Docker", "Linux", "cloud"): "cloud azure google",
-    ("AWS", "Docker", "Linux", "devops"): "infrastructure platform server system sysadmin reliability sre operations",
+    ("AWS", "Docker", "Linux", "devops"): "infrastructure platform server system sysadmin reliability sre operations"
+                                          " release",
     ("SQL", "Linux"): "database",
     ("SQL", "Apache Spark", "Apache Airflow"): "big etl warehouse pipeline hadoop kafka snowflake databricks",
     ("SQL", "REST APIs"): "mongodb django flask",
@@ -170,7 +172,7 @@ NEARBY = {
     ("Statistics", "Data Visualization"): "maths mathematician actuary research researcher numpy r matlab",
     ("Excel", "Power BI"): "analyst business finance financial accountant accounting marketing sales banking"
                            " consultant product project tableau",
-    ("CI/CD", "Git"): "tester testing test qa automation release",
+    ("Software Testing", "Selenium"): "tester testing test automation quality assurance sdet bug",
 }
 SHORT = {"dev": "developer", "sde": "software developer", "swe": "software engineer", "dba": "database"}
 FILLER = set("a an and at for in of the job role career work senior junior lead head intern internship fresher"

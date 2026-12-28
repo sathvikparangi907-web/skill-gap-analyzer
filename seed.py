@@ -33,6 +33,8 @@ ROLES = [
      {"SQL": A, "Python": I, "Apache Spark": I, "Apache Airflow": I, "AWS": I, "Docker": I, "Linux": I, "Git": I}),
     ("Android Developer", "Builds apps for Android phones and tablets.",
      {"Kotlin": I, "Android": I, "REST APIs": I, "Git": I, "Java": B, "SQL": B}),
+    ("QA Engineer", "Checks that software works before people get it, by hand and with automated tests.",
+     {"Software Testing": I, "Selenium": I, "Python": I, "Git": I, "SQL": B, "REST APIs": B, "CI/CD": B, "Agile": B}),
 ]
 
 # skill, difficulty, course, provider, duration, link, description
@@ -244,4 +246,18 @@ COURSES = [
     ("Android", I, "Jetpack Compose for Android Developers", "Google", "Self-paced",
      "https://developer.android.com/courses/jetpack-compose/course",
      "Layouts, animation, app architecture, testing and different screen sizes."),
+    ("Software Testing", B, "Learn Testing", "web.dev", "Self-paced", "https://web.dev/learn/testing",
+     "What testing is, the types of automated test and how to decide what to test."),
+    ("Software Testing", I, "Introduction to Software Testing", "University of Minnesota, Coursera",
+     "3 weeks at 10 hours a week", "https://www.coursera.org/learn/introduction-software-testing",
+     "Test plans, test cases, defect reports and automated unit tests with JUnit."),
+    ("Selenium", B, "WebDriver: Getting started", "Selenium", "Self-paced",
+     "https://www.selenium.dev/documentation/webdriver/getting_started/",
+     "Install Selenium, write a script that drives a browser and run it with a test runner."),
+    ("Selenium", I, "Selenium WebDriver with Python", "Test Automation University", "Self-paced",
+     "https://testautomationu.applitools.com/selenium-webdriver-python-tutorial/",
+     "Build a test project with pytest and page objects, for several browsers and tests in parallel."),
+    ("Agile", B, "Agile with Jira: Plan and Track Sprint Work", "Atlassian, Coursera", "1 week at 10 hours a week",
+     "https://www.coursera.org/learn/agile-atlassian-jira",
+     "The ideas behind scrum and kanban, practised on boards in Jira."),
 ]
