@@ -26,6 +26,7 @@ RANK = {level: number for number, level in enumerate(LEVELS, 1)}
 SKILLS = {
     "Python": (), "Java": (), "C": (), "C++": ("cpp",), "C#": ("c sharp",), "Go": ("golang",), "R": (),
     "PHP": (), "Kotlin": (), "Swift": (), "MATLAB": (),
+    "Android": ("android studio", "android sdk", "jetpack compose"),
     "JavaScript": ("js", "es6", "ecmascript"), "TypeScript": ("ts",), "HTML": ("html5",), "CSS": ("css3",),
     "React": ("react.js", "reactjs", "react js"), "Angular": ("angularjs",), "Vue.js": ("vue", "vuejs"),
     "Node.js": ("nodejs", "node js", "express.js", "expressjs"), "REST APIs": ("rest api", "restful", "restful apis"),
@@ -154,9 +155,9 @@ def _docx_text(file):
 # found something, add its word here.
 NEARBY = {
     ("HTML", "CSS", "JavaScript", "frontend"): "web website ui ux designer design graphic wordpress figma angular vue",
-    ("REST APIs", "Git", "developer"): "software programmer programming coder coding app application mobile ios flutter"
-                                       " php net ruby c c++ c# go",
-    ("Java",): "android kotlin game enterprise",
+    ("REST APIs", "SQL", "Git", "developer"): "software programmer programming coder coding php net ruby c c++ c# go",
+    ("Kotlin", "Android", "REST APIs", "developer"): "mobile phone app application ios swift flutter",
+    ("Java",): "game enterprise",
     ("AWS", "Docker", "Linux", "cloud"): "cloud azure google",
     ("AWS", "Docker", "Linux", "devops"): "infrastructure platform server system sysadmin reliability sre operations",
     ("SQL", "Linux"): "database",

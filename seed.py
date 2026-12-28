@@ -31,6 +31,8 @@ ROLES = [
      {"Python": A, "Generative AI": I, "Machine Learning": I, "Deep Learning": I, "REST APIs": I, "Docker": I, "Git": I}),
     ("Data Engineer", "Builds the pipelines that collect, clean and store data.",
      {"SQL": A, "Python": I, "Apache Spark": I, "Apache Airflow": I, "AWS": I, "Docker": I, "Linux": I, "Git": I}),
+    ("Android Developer", "Builds apps for Android phones and tablets.",
+     {"Kotlin": I, "Android": I, "REST APIs": I, "Git": I, "Java": B, "SQL": B}),
 ]
 
 # skill, difficulty, course, provider, duration, link, description
@@ -231,4 +233,15 @@ COURSES = [
     ("Apache Airflow", I, "Building a Simple Data Pipeline", "Apache Airflow", "Self-paced",
      "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/pipeline.html",
      "Download a CSV file, load it into Postgres, clean it and merge it into a table."),
+    ("Kotlin", B, "Kotlin tour", "Kotlin", "Self-paced", "https://kotlinlang.org/docs/kotlin-tour-welcome.html",
+     "Basic types, collections, control flow, functions, classes and null safety, in the official tour."),
+    ("Kotlin", I, "Kotlin for Java Developers", "JetBrains, Coursera", "3 weeks at 10 hours a week",
+     "https://www.coursera.org/learn/kotlin-for-java-developers",
+     "Null safety, lambdas, extension functions and data classes, for people who already know Java."),
+    ("Android", B, "Android Basics with Compose", "Google", "Self-paced",
+     "https://developer.android.com/courses/android-basics-compose/course",
+     "Learn Kotlin by building a series of Android apps. Needs only basic computer and maths skills."),
+    ("Android", I, "Jetpack Compose for Android Developers", "Google", "Self-paced",
+     "https://developer.android.com/courses/jetpack-compose/course",
+     "Layouts, animation, app architecture, testing and different screen sizes."),
 ]

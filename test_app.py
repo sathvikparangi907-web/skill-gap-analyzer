@@ -67,6 +67,7 @@ class Analysis(unittest.TestCase):
                          {"Python": "Advanced", "React": "Advanced", "Docker": "Beginner"})
 
     def test_aliases_and_symbols(self):
+        self.assertEqual(set(self.found("Published two apps with Jetpack Compose")), {"Android"})
         self.assertEqual(set(self.found("Languages: C, C++, C#, R and Go\nHTML5/CSS3, Node.js, MySQL\nmachine\nlearning")),
                          {"C", "C++", "C#", "R", "Go", "HTML", "CSS", "Node.js", "SQL", "Machine Learning"})
 
@@ -125,7 +126,9 @@ class Analysis(unittest.TestCase):
         for query, expected in {
             "Data Scientist": ["Data Scientist"],
             "data": ["Data Analyst", "Data Engineer", "Data Scientist"],
-            "developer": ["Backend Developer", "Frontend Developer", "Full Stack Developer", "Java Developer"],
+            "developer": ["Android Developer", "Backend Developer", "Frontend Developer", "Full Stack Developer",
+                          "Java Developer"],
+            "android developer": ["Android Developer"],
             "data sci": ["Data Scientist"],                 # still typing
             "front-end dev": ["Frontend Developer"],        # another way to write it
             "fullstack": ["Full Stack Developer"],
@@ -151,7 +154,10 @@ class Analysis(unittest.TestCase):
             "prompt engineer": "AI Engineer",
             "chatbot developer": "AI Engineer",
             "LLM": "AI Engineer",
-            "android developer": "Java Developer",
+            "android app developer": "Android Developer",
+            "mobile app developer": "Android Developer",
+            "iOS developer": "Android Developer",
+            "flutter": "Android Developer",
             "statistician": "Data Scientist",
             "business analyst": "Data Analyst",
             "accountant": "Data Analyst",
@@ -175,7 +181,7 @@ class Analysis(unittest.TestCase):
         self.assertEqual(set(analysis.closest_jobs("python developer", seed.ROLES)[1]),
                          {"AI Engineer", "Backend Developer", "Data Scientist", "Machine Learning Engineer"})
         self.assertEqual(set(analysis.closest_jobs("software engineer", seed.ROLES)[1]),
-                         {"Backend Developer", "Frontend Developer", "Full Stack Developer", "Java Developer"})
+                         {"Android Developer", "Backend Developer", "Full Stack Developer", "Java Developer"})
 
     def test_job_search_says_when_nothing_is_close(self):
         for query in ("chef", "civil engineer", "pilot", "IAS officer", "zzzz", "???", "   "):
