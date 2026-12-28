@@ -1,0 +1,20 @@
+{% extends 'admin/base.html' %}
+{% from '_macros.html' import level_select %}
+{% block title %}{{ 'Edit' if current else 'Add' }} course{% endblock %}
+{% block admin %}
+<h1>{{ 'Edit' if current else 'Add' }} course</h1>
+{% set v = request.form or current or {} %}
+<form class="fields" method="post">
+  {{ csrf() }}
+  <label>Course name <input name="course_name" value="{{ v.course_name }}" maxlength="150" required></label>
+  <label>Provider <input name="provider" value="{{ v.provider }}" maxlength="100" required></label>
+  <label>Skill it covers <span class="soft">Match a skill that a job role requires, or it won't be recommended</span>
+    <input name="skill_covered" value="{{ v.skill_covered }}" maxlength="100" list="known" autocomplete="off" required></label>
+  <datalist id="known">{% for s in skills %}<option>{{ s.skill_name }}</option>{% endfor %}</datalist>
+  <label>Difficulty {{ level_select(v.difficulty or 'Beginner', name='difficulty', label='Difficulty') }}</label>
+  <label>Duration <span class="soft">For example, 6 weeks. Optional.</span><input name="duration" value="{{ v.duration }}" maxlength="50"></label>
+  <label>Link <span class="soft">Optional</span><input type="url" name="url" value="{{ v.url }}" maxlength="300"></label>
+  <label>Description <textarea name="description" rows="4" maxlength="2000" required>{{ v.description }}</textarea></label>
+  <button>Save course</button>
+</form>
+{% endblock %}

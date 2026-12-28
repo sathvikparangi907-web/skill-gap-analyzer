@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block view %}admin{% endblock %}
+{% block main %}
+<div class="sheet">
+  <nav aria-label="Admin">
+    {% for endpoint, text in [('courses', 'Courses'), ('roles', 'Job roles'), ('users', 'Users'), ('activity', 'Activity')] %}
+    <a href="{{ url_for('admin.' ~ endpoint) }}"{{ ' aria-current=page' if request.endpoint in ('admin.' ~ endpoint, 'admin.' ~ endpoint[:-1]) }}>{{ text }}</a>
+    {% endfor %}
+  </nav>
+  {% block admin %}{% endblock %}
+</div>
+{% endblock %}

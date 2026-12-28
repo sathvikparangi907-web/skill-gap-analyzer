@@ -1,0 +1,25 @@
+{% extends 'admin/base.html' %}
+{% from '_macros.html' import level_select %}
+{% block title %}{{ 'Edit' if current else 'Add' }} job role{% endblock %}
+{% block admin %}
+<h1>{{ 'Edit' if current else 'Add' }} job role</h1>
+{% set v = request.form or current or {} %}
+<form class="fields" method="post">
+  {{ csrf() }}
+  <label>Role name <input name="role_name" value="{{ v.role_name }}" maxlength="100" required></label>
+  <label>Description <textarea name="description" rows="2" maxlength="500">{{ v.description }}</textarea></label>
+  <h2>Required skills</h2>
+  <p class="soft">The bridge is built in this order. Clear a name to remove that skill. Save to get more empty rows.</p>
+  <table>
+    <thead><tr><th>Skill</th><th>Level needed</th></tr></thead>
+    <tbody>
+      {% for name, level in required + [('', 'Beginner')] * 4 %}
+      <tr><td><input name="name" value="{{ name }}" maxlength="100" list="known" autocomplete="off" aria-label="Skill {{ loop.index }}"></td>
+        <td>{{ level_select(level, label='Level for skill ' ~ loop.index) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <datalist id="known">{% for name in skills %}<option>{{ name }}</option>{% endfor %}</datalist>
+  <button>Save job role</button>
+</form>
+{% endblock %}

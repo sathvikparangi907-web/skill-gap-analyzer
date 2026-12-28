@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}See how far you are from the job you want{% endblock %}
+{% block view %}home{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="pitch">
+    <h1>How far are you from the job you want?</h1>
+    <p>Pick a job, then tap the skills you have. Each one lifts a piece of the bridge into place, and the gaps show what to learn next.</p>
+    <p class="actions"><a class="button big" href="{{ url_for('jobs') }}">Start now</a> <a href="#how">See how it works</a></p>
+    <p class="soft">Free to use. No account or resume needed.</p>
+  </div>
+</section>
+<section class="story" id="how"><div class="panel">
+  <h2>Tap what you already know</h2>
+  <p>Every skill a job asks for is a stretch of road. Set your level and the pieces rise out of the fog and lock in.</p>
+</div></section>
+<section class="story"><div class="panel">
+  <h2>See exactly what's missing</h2>
+  <p>The outlines are your gaps. Each one names a skill and shows how many levels you still need.</p>
+</div></section>
+<section class="story"><div class="panel">
+  <h2>Fill the gaps with real courses</h2>
+  <p>We match each gap to courses that close it, easiest first, from a catalogue of {{ courses }}. Finish one and its piece goes in.</p>
+</div></section>
+<section class="story"><div class="panel">
+  <h2>Then walk across</h2>
+  <p>The sun comes up as your bridge fills. Choose a job and see where you stand.</p>
+  <p><a class="button big" href="{{ url_for('jobs') }}">Start now</a></p>
+</div></section>
+{% endblock %}

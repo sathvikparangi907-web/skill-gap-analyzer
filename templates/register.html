@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Save your progress{% endblock %}
+{% block main %}
+<section class="panel side" data-panel>
+  <h1>Save your progress</h1>
+  <p>Without an account, only this browser remembers your bridge, for 30 days. With one, you can open it on any device. Everything you've done so far moves into it.</p>
+  <form class="fields" method="post">
+    {{ csrf() }}
+    <label>Name <input name="name" value="{{ request.form.name }}" maxlength="100" autocomplete="name" required></label>
+    <label>Email address <input type="email" name="email" value="{{ request.form.email }}" maxlength="100" autocomplete="username" required></label>
+    <label>Password <span class="soft">At least 8 characters</span>
+      <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Career interest <span class="soft">Optional</span>
+      <input name="career_interest" value="{{ request.form.career_interest or world_state('account').role }}" maxlength="150" list="roles"></label>
+    <datalist id="roles">{% for r in roles %}<option>{{ r.role_name }}</option>{% endfor %}</datalist>
+    <button>Create account</button>
+  </form>
+  <p>Already have one? <a href="{{ url_for('login') }}">Log in</a></p>
+  {% if world_state('account').mine %}
+  <details>
+    <summary>Clear what I've added instead</summary>
+    <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<p>This removes the skills and courses you added on this browser.</p><button class="danger">Clear everything</button></form>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

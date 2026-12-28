@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Jobs like ' ~ query if query else 'Choose a job' }}{% endblock %}
+{% block view %}jobs{% endblock %}
+{% block main %}
+<section class="sign jobs">
+  <div class="jobs-top">
+    <h1>Where are you headed?</h1>
+    <form class="search" role="search" action="{{ url_for('jobs') }}">
+      <input type="search" name="q" value="{{ query }}" maxlength="60" aria-label="Search for a job" placeholder="Search for a job">
+      <button>Search</button>
+    </form>
+  </div>
+  {% if query %}
+  <p role="status">
+    {% if found %}{{ jobs|length }} job{{ 's' if jobs|length != 1 }} found for “{{ query }}”.
+    {% elif close %}We don't have “{{ query }}” yet. {{ 'These jobs are' if jobs|length != 1 else 'This job is' }} closest to it.
+    {% else %}We don't have “{{ query }}” yet, and nothing here is close to it. These are all the jobs we have.
+    {% endif %}
+    {% if found or close %}<a href="{{ url_for('jobs') }}">Show all jobs</a>{% endif %}
+  </p>
+  {% endif %}
+  <form method="post" action="{{ url_for('analysis') }}">
+    {{ csrf() }}
+    <ul{{ ' class=results' if found or close }}>
+      {% for job in jobs %}
+      <li><button name="role_id" value="{{ job.role_id }}" data-job="{{ job.role_name }}">{{ job.role_name }}
+        {% if found or close %}<span>{{ job.description }}</span>
+        <small>{{ job.skills|map(attribute='skill')|join(', ') }}</small>{% endif %}
+        {% if job.score %}<small>{{ job.score }}% built</small>
+        {% elif not (found or close) %}<small>{{ job.skills|length }} skill{{ 's' if job.skills|length != 1 }}</small>{% endif %}</button></li>
+      {% else %}
+      <li>No jobs have been added yet.</li>
+      {% endfor %}
+    </ul>
+  </form>
+</section>
+{% endblock %}

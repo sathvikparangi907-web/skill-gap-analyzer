@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import course_text, status_button %}
+{% block title %}Progress{% endblock %}
+{% block view %}progress{% endblock %}
+{% block main %}
+<section class="panel side wide" data-panel>
+  {% set total = active|length + completed|length %}
+  <h1>{% if total %}{{ completed|length }} of {{ total }} course{{ 's' if total != 1 }} finished{% else %}No courses started yet{% endif %}</h1>
+  {% if not total %}
+  <p>Start one and you'll see its piece being hoisted up to the bridge.</p>
+  <p><a class="button" href="{{ url_for('courses') }}">See my courses</a></p>
+  {% endif %}
+  {% if active %}
+  <h2>On the way up</h2>
+  <ul class="list">
+    {% for c in active %}
+    <li>{{ course_text(c) }}
+      <form class="row" method="post" action="{{ url_for('course_status', recommendation_id=c.recommendation_id) }}">
+        {{ csrf() }}<input type="hidden" name="status" value="Completed">
+        <label>My {{ c.skill_covered }} level now
+          <select name="level">{% for level in LEVELS %}<option{{ ' selected' if level == c.difficulty }}>{{ level }}</option>{% endfor %}<option value="">Leave it as it is</option></select></label>
+        <button>Mark as finished</button>
+      </form>
+      {{ status_button(c, 'Recommended', 'Stop this course', 'text') }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if completed %}
+  <h2>Finished</h2>
+  <ul class="list">
+    {% for c in completed %}
+    <li><h3>{{ c.course_name }}</h3><p class="soft">{{ c.provider }}. {{ c.difficulty }} {{ c.skill_covered }}.</p>
+      {{ status_button(c, 'In progress', 'Move back to in progress', 'text') }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <h2>Your {{ analysis.role_name }} bridge so far</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Built</th></tr></thead>
+    <tbody>{% for h in history|reverse %}<tr><td>{{ h.created_at|when }}</td><td><meter value="{{ h.score }}" max="100" aria-hidden="true"></meter> {{ h.score }}%</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block main %}
+<section class="panel side" data-panel>
+  <h1>Log in</h1>
+  <p>You don't need an account to use this site. Having one lets you open your bridge on any device.</p>
+  {% if world_state('account').mine %}<p>Logging in opens the bridge saved to your account. To keep the one you're building now, <a href="{{ url_for('register') }}">create an account</a> instead.</p>{% endif %}
+  <form class="fields" method="post">
+    {{ csrf() }}
+    <label>Email address <input type="email" name="email" value="{{ request.form.email }}" autocomplete="username" required></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+  </form>
+  <p>No account? <a href="{{ url_for('jobs') }}">Carry on without one</a> or <a href="{{ url_for('register') }}">create one</a>.</p>
+</section>
+{% endblock %}

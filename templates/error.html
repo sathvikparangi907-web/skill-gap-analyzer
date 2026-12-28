@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ error.name }}{% endblock %}
+{% block view %}error{% endblock %}
+{% block main %}
+<section class="panel side" data-panel>
+  <h1>{{ 'Page not found' if error.code == 404 else error.name }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="button" href="{{ url_for('home') }}">Go to the start</a></p>
+</section>
+{% endblock %}

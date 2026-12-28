@@ -1,0 +1,50 @@
+{% set view = self.view()|trim %}
+{% set scene = world_state(view, places|default([])) %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a40">
+  <title>{% block title %}{% endblock %} | Skill Gap Analyzer</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% for file in ('world.js', 'scenery.js', 'vendor/three.js') %}
+  <link rel="modulepreload" href="{{ url_for('static', filename='js/' ~ file) }}">
+  {% endfor %}
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="34" height="34"><span>Skill Gap Analyzer</span></a>
+  {% if scene.mine or not g.user.is_guest %}
+  <nav aria-label="Main">
+    {% for endpoint, text in [('analysis', 'My bridge'), ('courses', 'Courses'), ('progress', 'Progress'), ('skills', 'Skills')] if scene.mine or endpoint == 'skills' %}
+    <a href="{{ url_for(endpoint) }}"{{ ' aria-current=page' if request.endpoint == endpoint }}>{{ text }}</a>
+    {% endfor %}
+    {% if g.user.is_admin %}<a href="{{ url_for('admin.home') }}"{{ ' aria-current=page' if request.blueprint == 'admin' }}>Admin</a>{% endif %}
+  </nav>
+  {% endif %}
+  <div class="account">
+    {% if g.user.is_guest %}
+    <a href="{{ url_for('login') }}">Log in</a>
+    {% if scene.mine %}<a class="button minor" href="{{ url_for('register') }}">Save my progress</a>{% endif %}
+    {% else %}
+    <a href="{{ url_for('profile') }}"{{ ' aria-current=page' if request.endpoint == 'profile' }}>{{ g.user.name }}</a>
+    <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="text">Log out</button></form>
+    {% endif %}
+  </div>
+</header>
+<main id="main" tabindex="-1" data-view="{{ view }}">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <p class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+  {% block main %}{% endblock %}
+  <script type="application/json" id="state" data-part="state">{{ scene|tojson }}</script>
+</main>
+{% if false %}{% block view %}account{% endblock %}{% endif %}
+</body>
+</html>

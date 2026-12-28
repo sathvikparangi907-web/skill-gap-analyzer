@@ -1,0 +1,64 @@
+{% macro level_select(selected='Beginner', name='level', label='Level') -%}
+<select name="{{ name }}" aria-label="{{ label }}">
+  {%- for level in LEVELS %}<option{{ ' selected' if level == selected }}>{{ level }}</option>{% endfor -%}
+</select>
+{%- endmacro %}
+
+{% macro state(s) -%}
+{% if s.status == 'met' %}Built to {{ LEVELS[s.need - 1] }}
+{%- elif s.status == 'weak' %}{{ LEVELS[s.have - 1] }}, needs {{ LEVELS[s.need - 1] }}
+{%- else %}Missing, needs {{ LEVELS[s.need - 1] }}{% endif %}
+{%- endmacro %}
+
+{# The 3D bridge drawn flat, for browsers that can't show 3D #}
+{% macro bridge(skills) %}
+<ul class="flat" data-part="flat">
+  {% for s in skills %}
+  <li><span class="cells" aria-hidden="true">{% for n in range(1, s.need + 1) %}<i class="{{ 'have' if n <= s.have else 'gap' }}"></i>{% endfor %}</span>
+    <strong>{{ s.skill }}</strong> <span>{{ state(s) }}</span></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{# One skill's level buttons. app.js saves each tap; without JavaScript there is a Save button. #}
+{% macro level_buttons(name, have, page, need=0, key=0) %}
+<form class="skill" method="post" action="{{ url_for('skills') }}" data-live data-level="{{ have }}">
+  {{ csrf() }}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="live" value="{{ page }}">
+  <p id="skill-{{ key }}"><strong>{{ name }}</strong>{% if need %} <span>Job needs {{ LEVELS[need - 1] }}</span>{% endif %}</p>
+  <div class="levels" role="radiogroup" aria-labelledby="skill-{{ key }}">
+    {% for text in ['None'] + LEVELS|list %}{% if need or loop.index0 %}
+    <label{{ ' class=need' if 0 < loop.index0 <= need }}><input type="radio" name="level" value="{{ text if loop.index0 else '' }}"{{ ' checked' if loop.index0 == have }}><span>{{ text }}</span></label>
+    {% endif %}{% endfor %}
+  </div>
+  <noscript><button>Save</button></noscript>
+</form>
+{% endmacro %}
+
+{% macro resume_form() %}
+<form class="fields" method="post" action="{{ url_for('resume') }}" enctype="multipart/form-data">
+  {{ csrf() }}
+  <p>Upload a PDF or DOCX up to 5 MB. You check what we find before it's used, and we don't keep the file.</p>
+  <input type="file" name="resume" accept=".pdf,.docx" aria-label="Resume file" required>
+  <button class="minor">Find my skills</button>
+</form>
+{% endmacro %}
+
+{% macro course_text(c) %}
+<h3>{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.course_name }}</a>{% else %}{{ c.course_name }}{% endif %}</h3>
+<p>{{ c.description }}</p>
+<p class="soft">{{ c.provider }}. {{ c.difficulty }}{% if c.duration %}, {{ c.duration|lower }}{% endif %}.</p>
+{% endmacro %}
+
+{% macro status_button(c, status, text, class='') %}
+<form method="post" action="{{ url_for('course_status', recommendation_id=c.recommendation_id) }}">
+  {{ csrf() }}<input type="hidden" name="status" value="{{ status }}">
+  <button{{ ' class=' ~ class if class }} aria-label="{{ text }}: {{ c.course_name }}">{{ text }}</button>
+</form>
+{% endmacro %}
+
+{% macro delete_box(url, name, warning) %}
+<details>
+  <summary aria-label="Delete {{ name }}">Delete</summary>
+  <form method="post" action="{{ url }}">{{ csrf() }}<p>{{ warning }}</p><button class="danger">Delete {{ name }}</button></form>
+</details>
+{% endmacro %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bridge, level_buttons, resume_form, course_text, status_button %}
+{% block title %}{{ analysis.role_name }}{% endblock %}
+{% block view %}bridge{% endblock %}
+{% block main %}
+<section class="panel side" data-panel>
+  <div class="sign">
+    <h1>{{ analysis.role_name }}</h1>
+    <p data-part="score" aria-live="polite"><strong>{{ analysis.score }}%</strong> built</p>
+    <a href="{{ url_for('jobs') }}">Change job</a>
+  </div>
+  <p>Set your level for each skill<span class="tap">, or tap the pieces of the bridge. Drag the bridge to look around</span>.</p>
+  {% for s in analysis.skills %}{{ level_buttons(s.skill, s.have, 'analysis', s.need, loop.index) }}{% endfor %}
+  <details>
+    <summary>Fill this in from a resume (optional)</summary>
+    {{ resume_form() }}
+  </details>
+  <p><a href="{{ url_for('skills') }}">Add skills this job doesn't ask for</a></p>
+</section>
+<section class="panel next" data-part="next">
+  {% if analysis.score == 100 %}
+  <h2>You made it across</h2>
+  <p>You have every skill at the level {{ analysis.role_name }} asks for.</p>
+  <p><a class="button" href="{{ url_for('jobs') }}">Try another job</a></p>
+  {% elif step %}
+  {% set skill, course = step %}
+  <h2>Next gap: {{ skill.skill }}</h2>
+  {{ course_text(course) }}
+  <div class="row">
+    {% if course.status == 'In progress' %}<a class="button" href="{{ url_for('progress') }}">Update my progress</a>{% else %}{{ status_button(course, 'In progress', 'Start course') }}{% endif %}
+    <a href="{{ url_for('courses') }}">All my courses</a>
+  </div>
+  {% else %}
+  <h2>No courses for these gaps yet</h2>
+  <p>The catalogue doesn't cover what's left. Set your level yourself as you learn.</p>
+  {% endif %}
+</section>
+{{ bridge(analysis.skills) }}
+{% endblock %}

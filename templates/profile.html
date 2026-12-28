@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block main %}
+<section class="panel side" data-panel>
+  <h1>Your profile</h1>
+  <p class="soft">{{ g.user.email }}, joined {{ g.user.registration_date }}</p>
+  <form class="fields" method="post">
+    {{ csrf() }}
+    {% set v = request.form or g.user %}
+    <label>Name <input name="name" value="{{ v.name }}" maxlength="100" autocomplete="name" required></label>
+    <label>Education <span class="soft">For example, B.Tech Computer Science, second year</span>
+      <input name="education" value="{{ v.education }}" maxlength="150"></label>
+    <label>Career interest <span class="soft">Choose a job from the list or type your own</span>
+      <input name="career_interest" value="{{ v.career_interest }}" maxlength="150" list="roles"></label>
+    <datalist id="roles">{% for r in roles %}<option>{{ r.role_name }}</option>{% endfor %}</datalist>
+    <button>Save profile</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import level_select %}
+{% block title %}Check your resume skills{% endblock %}
+{% block view %}skills{% endblock %}
+{% block main %}
+<section class="panel side wide" data-panel>
+  <h1>We found {{ found|length }} skill{{ 's' if found|length != 1 }}</h1>
+  <p>Untick anything that's wrong and set your level for each. Where your resume doesn't state one, we've put Intermediate.</p>
+  <form class="stack" method="post" action="{{ url_for('confirm_resume') }}">
+    {{ csrf() }}
+    <table>
+      <thead><tr><th>Keep</th><th>Skill</th><th>Level</th></tr></thead>
+      <tbody>
+        {% for s in found %}
+        <tr>
+          <td><input type="checkbox" name="keep" value="{{ loop.index0 }}" checked aria-label="Keep {{ s.name }}"></td>
+          <td><input name="name" value="{{ s.name }}" maxlength="100" aria-label="Skill name">
+            <span class="soft">{% if s.saved %}You already have this as {{ s.saved }}{% elif s.stated %}Level read from your resume{% else %}Level not stated{% endif %}</span></td>
+          <td>{{ level_select(s.level, label='Level for ' ~ s.name) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button>Save skills</button>
+  </form>
+  <p><a href="{{ url_for('skills') }}">Cancel without saving</a></p>
+</section>
+{% endblock %}

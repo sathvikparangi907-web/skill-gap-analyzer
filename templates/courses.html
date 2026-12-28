@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import course_text, state, status_button %}
+{% block title %}Courses{% endblock %}
+{% block view %}courses{% endblock %}
+{% block main %}
+<section class="panel side wide" data-panel>
+  {% if plan %}
+  <h1>Courses to reach {{ analysis.role_name }}</h1>
+  <p>In the order you'll cross them. Point at a course to see the piece it builds.</p>
+  {% for skill, courses in plan %}
+  <div class="gap">
+    <h2>{{ skill.skill }}</h2><p class="due">{{ state(skill) }}</p>
+    <ul class="list">
+      {% for c in courses %}
+      <li data-skill="{{ skill.skill }}" data-level="{{ LEVELS.index(c.difficulty) + 1 }}">{{ course_text(c) }}
+        {% if c.status == 'In progress' %}<p><a href="{{ url_for('progress') }}">In progress</a></p>{% else %}{{ status_button(c, 'In progress', 'Start course', 'minor') }}{% endif %}</li>
+      {% else %}
+      <li>There's no course for this gap in the catalogue yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+  {% else %}
+  <h1>You made it across</h1>
+  <p>You have every skill at the level {{ analysis.role_name }} asks for, so there's nothing left to study here.</p>
+  <p><a class="button" href="{{ url_for('jobs') }}">Try another job</a></p>
+  {% endif %}
+</section>
+{% endblock %}

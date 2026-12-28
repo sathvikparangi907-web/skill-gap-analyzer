@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import level_buttons, level_select, resume_form %}
+{% block title %}Skills{% endblock %}
+{% block view %}skills{% endblock %}
+{% block main %}
+<section class="panel side" data-panel>
+  <h1>Your skills</h1>
+  <p>Everything you know counts towards every job, so add skills here once and reuse them.</p>
+  <form class="row" method="post">
+    {{ csrf() }}
+    <label>Skill <input name="name" list="known" maxlength="100" autocomplete="off" placeholder="Choose or type your own" required></label>
+    <label>Level {{ level_select() }}</label>
+    <button>Add skill</button>
+    <datalist id="known">{% for name in known %}<option>{{ name }}</option>{% endfor %}</datalist>
+  </form>
+  {% for s in skills %}
+  <div class="owned">
+    {{ level_buttons(s.skill_name, LEVELS.index(s.skill_level) + 1, 'skills', key=loop.index) }}
+    <form method="post">{{ csrf() }}<input type="hidden" name="name" value="{{ s.skill_name }}"><button class="text" name="level" value="" aria-label="Remove {{ s.skill_name }}">Remove</button></form>
+  </div>
+  {% endfor %}
+  <details>
+    <summary>Add skills from a resume (optional)</summary>
+    {{ resume_form() }}
+  </details>
+</section>
+{% endblock %}

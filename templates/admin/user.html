@@ -1,0 +1,17 @@
+{% extends 'admin/base.html' %}
+{% block title %}Edit user{% endblock %}
+{% block admin %}
+<h1>Edit user</h1>
+{% set v = request.form or current %}
+<form class="fields" method="post">
+  {{ csrf() }}
+  <label>Name <input name="name" value="{{ v.name }}" maxlength="100" required></label>
+  <label>Email address <input type="email" name="email" value="{{ v.email }}" maxlength="100" required></label>
+  <label>Education <input name="education" value="{{ v.education }}" maxlength="150"></label>
+  <label>Career interest <input name="career_interest" value="{{ v.career_interest }}" maxlength="150"></label>
+  {% if current.user_id != g.user.user_id %}
+  <label class="check"><input type="checkbox" name="is_admin"{{ ' checked' if v.is_admin }}> Can manage courses, roles and users</label>
+  {% endif %}
+  <button>Save user</button>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'admin/base.html' %}
+{% from '_macros.html' import delete_box %}
+{% block title %}Manage users{% endblock %}
+{% block admin %}
+<div><h1>Users</h1><p>Also {{ guests }} guest{{ "s" if guests != 1 }} without an account.</p></div>
+<div class="scroll"><table>
+  <thead><tr><th>Name</th><th>Email</th><th>Career interest</th><th>Joined</th><th>Admin</th><th>Delete</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+    <tr><th scope="row"><a href="{{ url_for('admin.user', user_id=u.user_id) }}">{{ u.name }}</a></th><td>{{ u.email }}</td><td>{{ u.career_interest }}</td>
+      <td>{{ u.registration_date }}</td><td>{{ 'Yes' if u.is_admin else 'No' }}</td>
+      <td>{% if u.user_id != g.user.user_id %}{{ delete_box(url_for('admin.delete', kind='users', item_id=u.user_id), u.name, 'This deletes the account with its skills, results and progress.') }}{% else %}This is you{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}
