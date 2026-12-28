@@ -27,6 +27,8 @@ ROLES = [
     ("Cloud Engineer", "Sets up and runs the cloud services that apps depend on.",
      {"AWS": I, "Linux": I, "Networking": I, "Terraform": I, "Docker": I, "Kubernetes": B, "Cybersecurity": B,
       "Python": B}),
+    ("AI Engineer", "Builds apps on top of AI models, such as assistants and smart search.",
+     {"Python": A, "Generative AI": I, "Machine Learning": I, "Deep Learning": I, "REST APIs": I, "Docker": I, "Git": I}),
 ]
 
 # skill, difficulty, course, provider, duration, link, description
@@ -207,4 +209,12 @@ COURSES = [
      "Common threats and attacks, and how people and organisations protect themselves."),
     ("Cybersecurity", I, "Web Security Academy", "PortSwigger", "Self-paced", "https://portswigger.net/web-security",
      "Find and exploit web vulnerabilities in safe labs, and learn how to prevent them."),
+    ("Generative AI", B, "Generative AI for Everyone", "DeepLearning.AI, Coursera", "6 hours",
+     "https://www.coursera.org/learn/generative-ai-for-everyone",
+     "What generative AI can and can't do, how to write good prompts and how companies use it."),
+    ("Generative AI", I, "Generative AI with Large Language Models", "DeepLearning.AI, Coursera",
+     "2 weeks at 10 hours a week", "https://www.coursera.org/learn/generative-ai-with-llms",
+     "How language models are trained, tuned and put to use, with labs in Python."),
+    ("Generative AI", I, "LLM Course", "Hugging Face", "Self-paced", "https://huggingface.co/learn/llm-course/chapter1/1",
+     "Use, tune and share language models with open source libraries. Needs Python and some deep learning."),
 ]

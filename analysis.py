@@ -36,6 +36,7 @@ SKILLS = {
     "Data Visualization": ("data visualisation", "matplotlib", "seaborn"),
     "Machine Learning": ("ml", "scikit-learn", "sklearn"), "Deep Learning": ("neural networks",),
     "PyTorch": (), "TensorFlow": ("keras",), "NLP": ("natural language processing",),
+    "Generative AI": ("gen ai", "genai", "llm", "llms", "large language models", "prompt engineering", "langchain"),
     "Git": ("github", "gitlab"), "Linux": ("ubuntu", "unix", "shell scripting", "bash"),
     "Docker": (), "Kubernetes": ("k8s",), "AWS": ("amazon web services",), "Azure": (),
     "Google Cloud": ("gcp", "google cloud platform"), "Terraform": (),
@@ -160,8 +161,8 @@ NEARBY = {
     ("SQL", "REST APIs"): "database etl warehouse mongodb django flask",
     ("Cybersecurity", "Networking", "Linux"): "security hacker hacking ethical penetration pentester forensics soc",
     ("Networking", "Linux"): "network it hardware telecom support helpdesk embedded iot firmware",
-    ("Machine Learning", "Deep Learning", "PyTorch"): "ai artificial robotics robot chatbot vision nlp prompt"
-                                                      " tensorflow",
+    ("Generative AI", "Machine Learning", "Deep Learning"): "ai artificial chatbot prompt gpt nlp",
+    ("Machine Learning", "Deep Learning", "PyTorch"): "robotics robot vision tensorflow",
     ("Statistics", "Data Visualization"): "maths mathematician actuary research researcher numpy r matlab",
     ("Excel", "Power BI"): "analyst business finance financial accountant accounting marketing sales banking"
                            " consultant product project tableau",

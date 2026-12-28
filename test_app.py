@@ -70,6 +70,10 @@ class Analysis(unittest.TestCase):
         self.assertEqual(set(self.found("Languages: C, C++, C#, R and Go\nHTML5/CSS3, Node.js, MySQL\nmachine\nlearning")),
                          {"C", "C++", "C#", "R", "Go", "HTML", "CSS", "Node.js", "SQL", "Machine Learning"})
 
+    def test_ai_goes_by_many_names(self):
+        for text in ("Built chatbots with LLMs", "Skills: LangChain, Git", "Prompt Engineering (Advanced)", "GenAI"):
+            self.assertIn("Generative AI", self.found(text), text)
+
     def test_ordinary_words_are_not_skills(self):
         self.assertEqual(self.found("I excel at teams and react quickly to go further. Plan C. V. Raman. R&D. JavaScripted."), {})
         self.assertEqual(set(self.found("Built reports in Excel for JavaScript users")), {"Excel", "JavaScript"})
@@ -123,6 +127,7 @@ class Analysis(unittest.TestCase):
             "data sci": ["Data Scientist"],                 # still typing
             "front-end dev": ["Frontend Developer"],        # another way to write it
             "fullstack": ["Full Stack Developer"],
+            "AI engineer": ["AI Engineer"],
             "cloud engineer": ["Cloud Engineer"],
             "cyber security": ["Cybersecurity Analyst"],
             "data analytics": ["Data Analyst"],             # the field instead of the person
@@ -140,7 +145,9 @@ class Analysis(unittest.TestCase):
             "site reliability engineer": "DevOps Engineer",
             "ethical hacker": "Cybersecurity Analyst",
             "network engineer": "Cloud Engineer",
-            "AI engineer": "Machine Learning Engineer",
+            "prompt engineer": "AI Engineer",
+            "chatbot developer": "AI Engineer",
+            "LLM": "AI Engineer",
             "android developer": "Java Developer",
             "statistician": "Data Scientist",
             "business analyst": "Data Analyst",
@@ -160,8 +167,8 @@ class Analysis(unittest.TestCase):
             self.assertEqual((found, jobs[:1]), (False, [best]), f"{query}: {jobs}")
             self.assertLessEqual(len(jobs), 4, query)
         # a word many jobs share says less than a skill they need
-        self.assertEqual(set(analysis.closest_jobs("python developer", seed.ROLES)[1][:3]),
-                         {"Backend Developer", "Data Scientist", "Machine Learning Engineer"})
+        self.assertEqual(set(analysis.closest_jobs("python developer", seed.ROLES)[1]),
+                         {"AI Engineer", "Backend Developer", "Data Scientist", "Machine Learning Engineer"})
         self.assertEqual(set(analysis.closest_jobs("software engineer", seed.ROLES)[1]),
                          {"Backend Developer", "Frontend Developer", "Full Stack Developer", "Java Developer"})
 
