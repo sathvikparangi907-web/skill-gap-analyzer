@@ -581,8 +581,8 @@ export function createWorld(canvas, labels, onPick) {
   }
   const pieceAt = event => state?.view === 'bridge' ? under(event, pieces.map(p => p.hit))?.object.userData ?? null : null;
   function jobAt(event) {
-    const hit = state?.view === 'jobs' && blocks && under(event, [blocks]), place = hit && places[Math.floor(hit.instanceId / BLOCKS)];
-    return place && place.tag.classList.contains('on') ? place : null; // only if you can see which job it is
+    const hit = state?.view === 'jobs' && blocks && under(event, [blocks]);
+    return hit ? places[Math.floor(hit.instanceId / BLOCKS)] : null;
   }
   const tip = Object.assign(document.createElement('div'), { className: 'tip' });
   labels.append(tip);
@@ -614,9 +614,10 @@ export function createWorld(canvas, labels, onPick) {
     drag = { x: event.clientX, y: event.clientY, yaw: swing.goalYaw, pitch: swing.goalPitch, moved: false };
   });
   addEventListener('pointerup', event => {
-    const tap = drag && !drag.moved && event.target === canvas, piece = tap && pieceAt(event);
+    const tap = drag && !drag.moved && event.target === canvas, piece = tap && pieceAt(event), place = tap && jobAt(event);
     drag = null;
-    if (tap) jobAt(event)?.tag.click();
+    if (place && place.tag.classList.contains('on')) place.tag.click();
+    else if (tap) { pointed = place?.name; wake(); } // a tower whose name was hidden says it first, so nobody picks blindly
     if (piece) onPick(piece.skill, piece.state === 'built' ? piece.level - 1 : piece.level);
   });
   addEventListener('pointercancel', () => { drag = null; });

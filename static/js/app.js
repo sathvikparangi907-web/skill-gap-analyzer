@@ -141,7 +141,7 @@ function pick(skill, level) { // a piece of the bridge was tapped
 function point(event) {
   const course = event.target.closest?.('[data-skill]'), job = event.target.closest?.('[data-job]');
   if ($('main').dataset.view === 'courses') world?.focus(course?.dataset.skill, Number(course?.dataset.level));
-  if ($('main').dataset.view === 'jobs') world?.destination(job?.dataset.job);
+  if ($('main').dataset.view === 'jobs' && event.target.id !== 'world') world?.destination(job?.dataset.job); // the scene knows its own towers
 }
 document.addEventListener('pointerover', point);
 document.addEventListener('focusin', point);
