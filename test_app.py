@@ -173,6 +173,9 @@ class Analysis(unittest.TestCase):
         self.assertEqual(analysis.closest_jobs("pharmacist", roles), (True, ["Pharmacist"]))
         self.assertEqual(analysis.closest_jobs("hospital", roles), (False, ["Pharmacist"]))
         self.assertEqual(analysis.closest_jobs("chemist", roles), (False, ["Pharmacist"]))
+        # its name decides between jobs that need the same skills, even if it looks like a plural
+        roles = [*seed.ROLES, ("Backup Engineer", "", {"AWS": "Intermediate", "Docker": "Intermediate", "Linux": "Intermediate"})]
+        self.assertEqual(analysis.closest_jobs("SRE", roles)[1][:2], ["DevOps Engineer", "Backup Engineer"])
 
     def test_catalogue_can_close_every_gap(self):
         best = {}

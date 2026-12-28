@@ -218,7 +218,8 @@ def closest_jobs(query, roles):
     fields = [term for word in typed for term in NEAR.get(alike(word, NEAR), ())]
     scores = {}
     for name, description, skills in roles:
-        score = sum(RANK[skills[term]] if term in skills else 3 * (term in names[name]) for term in fields)
+        score = sum(RANK[skills[term]] if term in skills else 3 * (set(_words(term)) <= set(names[name]))
+                    for term in fields)
         about = _words(description)
         for word in typed:
             if word not in COMMON:
