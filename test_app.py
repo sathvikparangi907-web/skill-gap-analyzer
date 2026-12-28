@@ -77,6 +77,8 @@ class Analysis(unittest.TestCase):
     def test_ordinary_words_are_not_skills(self):
         self.assertEqual(self.found("I excel at teams and react quickly to go further. Plan C. V. Raman. R&D. JavaScripted."), {})
         self.assertEqual(set(self.found("Built reports in Excel for JavaScript users")), {"Excel", "JavaScript"})
+        self.assertEqual(self.found("My projects spark curiosity"), {})
+        self.assertEqual(set(self.found("Moved the nightly jobs to Spark and Airflow")), {"Apache Spark", "Apache Airflow"})
 
     def test_admin_skills_are_recognised(self):
         self.assertEqual(set(self.found("Wrote GraphQL queries", extra=["GraphQL"])), {"GraphQL"})
@@ -122,7 +124,7 @@ class Analysis(unittest.TestCase):
     def test_job_search_finds_jobs_in_the_list(self):
         for query, expected in {
             "Data Scientist": ["Data Scientist"],
-            "data": ["Data Analyst", "Data Scientist"],
+            "data": ["Data Analyst", "Data Engineer", "Data Scientist"],
             "developer": ["Backend Developer", "Frontend Developer", "Full Stack Developer", "Java Developer"],
             "data sci": ["Data Scientist"],                 # still typing
             "front-end dev": ["Frontend Developer"],        # another way to write it
@@ -132,6 +134,7 @@ class Analysis(unittest.TestCase):
             "cyber security": ["Cybersecurity Analyst"],
             "data analytics": ["Data Analyst"],             # the field instead of the person
             "data science": ["Data Scientist"],
+            "data engineering": ["Data Engineer"],
             "ML engineer": ["Machine Learning Engineer"],   # an abbreviation
             "data sceintist": ["Data Scientist"],           # a typo
             "Senior Java Developer job": ["Java Developer"],
@@ -152,7 +155,9 @@ class Analysis(unittest.TestCase):
             "statistician": "Data Scientist",
             "business analyst": "Data Analyst",
             "accountant": "Data Analyst",
-            "database administrator": "Backend Developer",
+            "database administrator": "Data Engineer",
+            "ETL developer": "Data Engineer",
+            "hadoop": "Data Engineer",
             "react": "Frontend Developer",                  # a skill rather than a job
             "kubernetes": "DevOps Engineer",
             "angular developer": "Frontend Developer",      # a skill none of the jobs list

@@ -38,6 +38,7 @@ SKILLS = {
     "PyTorch": (), "TensorFlow": ("keras",), "NLP": ("natural language processing",),
     "Generative AI": ("gen ai", "genai", "llm", "llms", "large language models", "prompt engineering", "langchain"),
     "Git": ("github", "gitlab"), "Linux": ("ubuntu", "unix", "shell scripting", "bash"),
+    "Apache Spark": ("spark", "pyspark"), "Apache Airflow": ("airflow",),
     "Docker": (), "Kubernetes": ("k8s",), "AWS": ("amazon web services",), "Azure": (),
     "Google Cloud": ("gcp", "google cloud platform"), "Terraform": (),
     "CI/CD": ("ci cd", "github actions", "jenkins", "continuous integration"),
@@ -49,7 +50,7 @@ SKILLS = {
 CANONICAL = {word.casefold(): name for name, aliases in SKILLS.items() for word in (name, *aliases)}
 
 # Also ordinary English words, so they only count in a list or with a capital letter.
-AMBIGUOUS = {"excel", "react", "networking", "swift", "flask", "agile", "angular", "unix"}
+AMBIGUOUS = {"excel", "react", "networking", "swift", "flask", "agile", "angular", "unix", "spark"}
 
 LEVEL_WORDS = {"beginner": 1, "basic": 1, "basics": 1, "novice": 1, "familiar": 1, "intermediate": 2,
                "advanced": 3, "expert": 3, "proficient": 3, "proficiency": 3}
@@ -158,7 +159,9 @@ NEARBY = {
     ("Java",): "android kotlin game enterprise",
     ("AWS", "Docker", "Linux", "cloud"): "cloud azure google",
     ("AWS", "Docker", "Linux", "devops"): "infrastructure platform server system sysadmin reliability sre operations",
-    ("SQL", "REST APIs"): "database etl warehouse mongodb django flask",
+    ("SQL", "Linux"): "database",
+    ("SQL", "Apache Spark", "Apache Airflow"): "big etl warehouse pipeline hadoop kafka snowflake databricks",
+    ("SQL", "REST APIs"): "mongodb django flask",
     ("Cybersecurity", "Networking", "Linux"): "security hacker hacking ethical penetration pentester forensics soc",
     ("Networking", "Linux"): "network it hardware telecom support helpdesk embedded iot firmware",
     ("Generative AI", "Machine Learning", "Deep Learning"): "ai artificial chatbot prompt gpt nlp",

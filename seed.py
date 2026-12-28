@@ -29,6 +29,8 @@ ROLES = [
       "Python": B}),
     ("AI Engineer", "Builds apps on top of AI models, such as assistants and smart search.",
      {"Python": A, "Generative AI": I, "Machine Learning": I, "Deep Learning": I, "REST APIs": I, "Docker": I, "Git": I}),
+    ("Data Engineer", "Builds the pipelines that collect, clean and store data.",
+     {"SQL": A, "Python": I, "Apache Spark": I, "Apache Airflow": I, "AWS": I, "Docker": I, "Linux": I, "Git": I}),
 ]
 
 # skill, difficulty, course, provider, duration, link, description
@@ -217,4 +219,16 @@ COURSES = [
      "How language models are trained, tuned and put to use, with labs in Python."),
     ("Generative AI", I, "LLM Course", "Hugging Face", "Self-paced", "https://huggingface.co/learn/llm-course/chapter1/1",
      "Use, tune and share language models with open source libraries. Needs Python and some deep learning."),
+    ("Apache Spark", B, "PySpark: Getting Started", "Apache Spark", "Self-paced",
+     "https://spark.apache.org/docs/latest/api/python/getting_started/index.html",
+     "Install PySpark, then create, view, group and query tables of data, in the official quickstart."),
+    ("Apache Spark", I, "Introduction to Big Data with Spark and Hadoop", "IBM, Coursera", "2 weeks at 10 hours a week",
+     "https://www.coursera.org/learn/introduction-to-big-data-with-spark-hadoop",
+     "How Spark and Hadoop share out big jobs, with DataFrames, Spark SQL and monitoring, practised in labs."),
+    ("Apache Airflow", B, "Airflow 101: Building Your First Workflow", "Apache Airflow", "Self-paced",
+     "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
+     "Write a first workflow, link its tasks in order and put it on a schedule."),
+    ("Apache Airflow", I, "Building a Simple Data Pipeline", "Apache Airflow", "Self-paced",
+     "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/pipeline.html",
+     "Download a CSV file, load it into Postgres, clean it and merge it into a table."),
 ]
