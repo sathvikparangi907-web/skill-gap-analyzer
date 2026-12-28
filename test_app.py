@@ -535,20 +535,38 @@ class Publishing(unittest.TestCase):
 
 
 class Upgrade(unittest.TestCase):
+    def run_sql(self, *statements):
+        con = db.connect()
+        with con:
+            for statement in statements:
+                found = con.execute(statement).fetchall()
+        con.close()
+        return [tuple(row) for row in found]
+
+    def test_new_jobs_reach_an_older_database(self):
+        pilot = ("Pilot", "Flies planes.", {"Flying": "Beginner"})
+        lesson = ("Flying", "Beginner", "First flight", "Flight school", "1 hour", "https://example.com/", "Taking off.")
+        find = "SELECT role_name, skill_name FROM job_roles JOIN role_skills USING (role_id) WHERE role_name = "
+        with (mock.patch.object(db, "PATH", Path(folder.name) / "few-jobs.db"),
+              mock.patch.object(seed, "ROLES", seed.ROLES[:9])):
+            db.init()
+            self.run_sql("PRAGMA user_version = 0",  # as made by the first version
+                         "DELETE FROM job_roles WHERE role_name = 'Java Developer'")
+            with (mock.patch.object(seed, "ROLES", [*seed.ROLES, pilot]),
+                  mock.patch.object(seed, "COURSES", [*seed.COURSES, lesson])):
+                db.init()
+                self.assertEqual(self.run_sql(find + "'Pilot'"), [("Pilot", "Flying")])
+                self.assertEqual(self.run_sql("SELECT COUNT(*) FROM courses"), [(len(seed.COURSES),)])
+                self.assertEqual(self.run_sql(find + "'Java Developer'"), [])  # an admin deleted it
+                self.run_sql("DELETE FROM job_roles WHERE role_name = 'Pilot'")
+                db.init()
+                self.assertEqual(self.run_sql(find + "'Pilot'"), [])
+
     def test_older_database_and_idle_guests(self):
         def names():
-            con = db.connect()
-            found = {name: guest for name, guest in con.execute("SELECT name, is_guest FROM users")}
-            con.close()
-            return found
+            return dict(self.run_sql("SELECT name, is_guest FROM users"))
 
-        def run(*statements):
-            con = db.connect()
-            with con:
-                for statement in statements:
-                    con.execute(statement)
-            con.close()
-
+        run = self.run_sql
         add = "INSERT INTO users (user_id, name, email, password, registration_date, is_guest) VALUES "
         with mock.patch.object(db, "PATH", Path(folder.name) / "old.db"):
             db.init()

@@ -60,16 +60,23 @@ def init():
         if not columns:
             for statement in (ROOT / "schema.sql").read_text(encoding="utf-8").split(";"):
                 con.execute(statement)
-            con.executemany(
-                "INSERT INTO courses (skill_covered, difficulty, course_name, provider, duration, url, description)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?)", seed.COURSES)
-            for name, description, required in seed.ROLES:
-                role_id = con.execute("INSERT INTO job_roles (role_name, description) VALUES (?, ?)",
-                                      (name, description)).lastrowid
-                con.executemany("INSERT INTO role_skills VALUES (?, ?, ?)",
-                                [(role_id, skill, level) for skill, level in required.items()])
         elif "is_guest" not in columns:  # made before the site worked without an account
             con.execute("ALTER TABLE users ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0")
+        # Add the jobs in seed.py that this database hasn't had yet, and courses for skills that have none. The number
+        # of jobs it has had is kept, so one that an admin deletes stays deleted.
+        had = con.execute("PRAGMA user_version").fetchone()[0] or (9 if columns else 0)  # 9 before this was kept
+        if had < len(seed.ROLES):
+            covered = {skill for skill, in con.execute("SELECT skill_covered FROM courses")}
+            con.executemany(
+                "INSERT INTO courses (skill_covered, difficulty, course_name, provider, duration, url, description)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)", [course for course in seed.COURSES if course[0] not in covered])
+            for name, description, required in seed.ROLES[had:]:
+                job = con.execute("INSERT OR IGNORE INTO job_roles (role_name, description) VALUES (?, ?)",
+                                  (name, description))
+                if job.rowcount:  # not when an admin has already made a job with this name
+                    con.executemany("INSERT INTO role_skills VALUES (?, ?, ?)",
+                                    [(job.lastrowid, skill, level) for skill, level in required.items()])
+            con.execute(f"PRAGMA user_version = {len(seed.ROLES)}")
         # ponytail: guests idle for 30 days are cleared at startup; use a daily job if the server runs for months
         con.execute("DELETE FROM users WHERE is_guest = 1 AND registration_date < date('now', 'localtime', '-30 days')"
                     " AND user_id NOT IN (SELECT user_id FROM activity_log WHERE user_id IS NOT NULL"

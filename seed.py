@@ -1,4 +1,7 @@
-"""Starting catalogue. Admins edit the live copy in the app; this only fills a new database."""
+"""Starting catalogue. Admins edit the live copy in the app.
+
+Add new jobs at the end of the list: databases that already exist get the ones they haven't had yet.
+"""
 B, I, A = "Beginner", "Intermediate", "Advanced"
 
 ROLES = [
