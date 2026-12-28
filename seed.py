@@ -24,6 +24,9 @@ ROLES = [
      {"Linux": I, "Docker": I, "Kubernetes": I, "CI/CD": I, "AWS": I, "Terraform": I, "Git": I, "Python": B}),
     ("Cybersecurity Analyst", "Finds weaknesses in systems and responds to attacks.",
      {"Cybersecurity": I, "Networking": I, "Linux": I, "Python": B, "SQL": B}),
+    ("Cloud Engineer", "Sets up and runs the cloud services that apps depend on.",
+     {"AWS": I, "Linux": I, "Networking": I, "Terraform": I, "Docker": I, "Kubernetes": B, "Cybersecurity": B,
+      "Python": B}),
 ]
 
 # skill, difficulty, course, provider, duration, link, description

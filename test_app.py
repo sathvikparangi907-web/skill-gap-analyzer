@@ -123,6 +123,7 @@ class Analysis(unittest.TestCase):
             "data sci": ["Data Scientist"],                 # still typing
             "front-end dev": ["Frontend Developer"],        # another way to write it
             "fullstack": ["Full Stack Developer"],
+            "cloud engineer": ["Cloud Engineer"],
             "cyber security": ["Cybersecurity Analyst"],
             "data analytics": ["Data Analyst"],             # the field instead of the person
             "data science": ["Data Scientist"],
@@ -135,9 +136,10 @@ class Analysis(unittest.TestCase):
     def test_job_search_suggests_the_closest_jobs(self):
         for query, best in {
             "web designer": "Frontend Developer",
-            "cloud architect": "DevOps Engineer",
+            "cloud architect": "Cloud Engineer",
+            "site reliability engineer": "DevOps Engineer",
             "ethical hacker": "Cybersecurity Analyst",
-            "network engineer": "Cybersecurity Analyst",
+            "network engineer": "Cloud Engineer",
             "AI engineer": "Machine Learning Engineer",
             "android developer": "Java Developer",
             "statistician": "Data Scientist",
@@ -148,11 +150,11 @@ class Analysis(unittest.TestCase):
             "kubernetes": "DevOps Engineer",
             "angular developer": "Frontend Developer",      # a skill none of the jobs list
             "tableau": "Data Analyst",
-            "azure": "DevOps Engineer",
+            "azure": "Cloud Engineer",
             "C": "Backend Developer",
             "tensorflow": "Machine Learning Engineer",
             "SOC analyst": "Cybersecurity Analyst",
-            "embedded engineer": "Cybersecurity Analyst",
+            "penetration tester": "Cybersecurity Analyst",
         }.items():
             found, jobs = analysis.closest_jobs(query, seed.ROLES)
             self.assertEqual((found, jobs[:1]), (False, [best]), f"{query}: {jobs}")

@@ -155,8 +155,8 @@ NEARBY = {
     ("REST APIs", "Git", "developer"): "software programmer programming coder coding app application mobile ios flutter"
                                        " php net ruby c c++ c# go",
     ("Java",): "android kotlin game enterprise",
-    ("AWS", "Docker", "Linux", "devops"): "cloud infrastructure platform server system sysadmin reliability sre operations"
-                                          " azure google",
+    ("AWS", "Docker", "Linux", "cloud"): "cloud azure google",
+    ("AWS", "Docker", "Linux", "devops"): "infrastructure platform server system sysadmin reliability sre operations",
     ("SQL", "REST APIs"): "database etl warehouse mongodb django flask",
     ("Cybersecurity", "Networking", "Linux"): "security hacker hacking ethical penetration pentester forensics soc",
     ("Networking", "Linux"): "network it hardware telecom support helpdesk embedded iot firmware",
