@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import course_text, status_button %}
+{% block title %}Learn {{ name }}{% endblock %}
+{% block view %}courses{% endblock %}
+{% macro steps(level, learn, build, ready, courses) %}
+<section>
+  <h3>Learn these, in this order</h3>
+  <ol>{% for topic in learn %}<li>{{ topic }}</li>{% endfor %}</ol>
+</section>
+{% if courses %}
+<section>
+  <h3>{{ 'Use one of these courses' if courses|length > 1 else 'Use this course' }}</h3>
+  <ul class="list">
+    {% for c in courses %}
+    <li>{{ course_text(c, 'h4') }}
+      {% if c.status in ('In progress', 'Completed') %}<p><a href="{{ url_for('progress') }}">{{ c.status }}</a></p>
+      {% elif c.recommendation_id %}{{ status_button(c, 'In progress', 'Start course', 'minor') }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section><h3>Build this</h3><p>{{ build }}</p></section>
+<section><h3>You're at {{ level }} when you can</h3><p>{{ ready }}</p></section>
+{% endmacro %}
+{% block main %}
+<section class="panel side wide" data-panel data-skill="{{ name }}" data-level="{{ [have + 1, need or 3]|min }}">
+  <h1>Learn {{ name }}</h1>
+  {% if need and have >= need %}
+  <p>You've reached the level this job needs. {{ role }} asks for {{ LEVELS[need - 1] }}.</p>
+  {% else %}
+  <p>{{ "You're at " ~ LEVELS[have - 1] ~ '.' if have else "You're starting from nothing, and that's fine." }}
+    {% if need %}{{ role }} needs {{ LEVELS[need - 1] }}.{% endif %} Work down this page one step at a time.</p>
+  {% endif %}
+  {% if first and not have %}
+  <div class="gap">
+    <h2>Know these first</h2>
+    <ul class="plain">
+      {% for skill, level, known in first %}
+      <li><a href="{{ url_for('learn', name=skill) }}">{{ skill }}</a>, {{ level }}{{ '. You have this.' if known else '. Learn this before you start.' }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <ol class="route">
+    {% for level, learn, build, ready, courses in stages %}
+    {% set rank = LEVELS.index(level) + 1 %}
+    <li class="{{ 'done' if rank <= have else 'now' if rank == have + 1 }}" data-skill="{{ name }}" data-level="{{ rank }}">
+      {% if rank <= have %}
+      <h2>{{ level }} reached</h2>
+      <details><summary>Look at these steps again</summary>{{ steps(level, learn, build, ready, courses) }}</details>
+      {% else %}
+      <h2>Reach {{ level }}</h2>
+      {{ steps(level, learn, build, ready, courses) }}
+      {% if rank == have + 1 %}
+      <form method="post" action="{{ url_for('skills') }}">
+        {{ csrf() }}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="then" value="path">
+        <button name="level" value="{{ level }}">I've reached {{ level }}</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if need > stages|length %}<p>We don't have steps for {{ LEVELS[need - 1] }} yet.</p>{% endif %}
+  {% if role %}<p><a href="{{ url_for('analysis') }}">Back to my bridge</a></p>{% endif %}
+</section>
+{% endblock %}

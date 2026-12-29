@@ -24,6 +24,7 @@ folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["DATABASE"] = str(Path(folder.name) / "test.db")
 
 import db  # noqa: E402
+import guide  # noqa: E402
 import seed  # noqa: E402
 import analysis  # noqa: E402
 import publish  # noqa: E402
@@ -367,6 +368,45 @@ class Site(unittest.TestCase):
                 seen.clear()
                 self.post(client, url, **data)
                 self.assertEqual((self.last.status_code, seen.count("COMMIT")), (200, 1), url)
+
+    def test_every_skill_has_a_way_to_the_level_each_job_needs(self):
+        for role, _, required in seed.ROLES:
+            for skill, level in required.items():
+                with self.subTest(role=role, skill=skill):
+                    for step in analysis.LEVELS[:RANK[level]]:
+                        learn, build, ready = guide.GUIDE[skill][step]
+                        self.assertGreaterEqual(len(learn), 3)
+                        self.assertTrue(build and ready)
+
+        def before(skill, seen=()):
+            self.assertNotIn(skill, seen, "each of these skills needs the other first")
+            for other, level in guide.GUIDE[skill]["first"].items():
+                self.assertIn(level, guide.GUIDE[other])
+                before(other, (*seen, skill))
+        for skill in guide.GUIDE:
+            before(skill)
+
+    def test_learning_path(self):
+        client = self.client()
+        self.assertEqual(client.get("/learn/Juggling").status_code, 404)
+        self.assertIn("Reach Intermediate", client.get("/learn/CI/CD").text)  # without a job, and a slash in the name
+        role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'Machine Learning Engineer'")[0][0]
+        self.post(client, "/analysis", role_id=role)
+        for page in ("/analysis", "/courses"):
+            self.assertIn('href="/learn/PyTorch"', client.get(page).text)
+        page = client.get("/learn/pytorch").text
+        for text in ("Machine Learning Engineer needs Intermediate", "Know these first", 'href="/learn/Deep%20Learning"',
+                     "Reach Beginner", "Reach Intermediate", "Learn the Basics", "Start course", "Tensors"):
+            self.assertIn(text, page)
+        self.assertNotIn("Reach Advanced", page)
+
+        page = self.post(client, "/skills", name="PyTorch", level="Beginner", then="path")
+        self.assertIn("PyTorch saved as Beginner", page)
+        self.assertIn("<h1>Learn PyTorch</h1>", page)  # back on the same page
+        self.assertEqual(page.count("I've reached"), 1)
+        page = self.post(client, "/skills", name="PyTorch", level="Intermediate", then="path")
+        self.assertIn("You've reached the level this job needs", page)
+        self.assertNotIn("I've reached", page)
 
     def test_changing_skills(self):
         client = self.client()

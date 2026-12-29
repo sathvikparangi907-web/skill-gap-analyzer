@@ -20,6 +20,10 @@
 </ul>
 {% endmacro %}
 
+{% macro learn_link(name) -%}
+{% if name in GUIDE %}<a class="learn" href="{{ url_for('learn', name=name) }}">How to learn {{ name }}</a>{% endif %}
+{%- endmacro %}
+
 {# One skill's level buttons. app.js saves each tap; without JavaScript there is a Save button. #}
 {% macro level_buttons(name, have, page, need=0, key=0) %}
 <form class="skill" method="post" action="{{ url_for('skills') }}" data-live data-level="{{ have }}">
@@ -31,6 +35,7 @@
     {% endif %}{% endfor %}
   </div>
   <noscript><button>Save</button></noscript>
+  {{ learn_link(name) }}
 </form>
 {% endmacro %}
 
@@ -43,8 +48,8 @@
 </form>
 {% endmacro %}
 
-{% macro course_text(c) %}
-<h3>{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.course_name }}</a>{% else %}{{ c.course_name }}{% endif %}</h3>
+{% macro course_text(c, heading='h3') %}
+<{{ heading }}>{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.course_name }}</a>{% else %}{{ c.course_name }}{% endif %}</{{ heading }}>
 <p>{{ c.description }}</p>
 <p class="soft">{{ c.provider }}. {{ c.difficulty }}{% if c.duration %}, {{ c.duration|lower }}{% endif %}.</p>
 {% endmacro %}

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import bridge, level_buttons, resume_form, course_text, status_button %}
+{% from '_macros.html' import bridge, learn_link, level_buttons, resume_form, course_text, status_button %}
 {% block title %}{{ analysis.role_name }}{% endblock %}
 {% block view %}bridge{% endblock %}
 {% block main %}
@@ -25,6 +25,7 @@
   {% elif step %}
   {% set skill, course = step %}
   <h2>Next gap: {{ skill.skill }}</h2>
+  {{ learn_link(skill.skill) }}
   {{ course_text(course) }}
   <div class="row">
     {% if course.status == 'In progress' %}<a class="button" href="{{ url_for('progress') }}">Update my progress</a>{% else %}{{ status_button(course, 'In progress', 'Start course') }}{% endif %}

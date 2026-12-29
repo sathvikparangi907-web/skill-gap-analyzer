@@ -23,6 +23,8 @@ function scroll() {
 
 function enter() {
   world?.show(JSON.parse($('#state').textContent));
+  const one = $('main > [data-skill]'); // a page about one skill
+  if (one) world?.focus(one.dataset.skill, Number(one.dataset.level));
   scroll();
 }
 
@@ -139,7 +141,7 @@ function pick(skill, level) { // a piece of the bridge was tapped
 // --- Pointing at things lights them up in the scene
 
 function point(event) {
-  const course = event.target.closest?.('[data-skill]'), job = event.target.closest?.('[data-job]');
+  const course = event.target.closest?.('[data-skill]') ?? $('main > [data-skill]'), job = event.target.closest?.('[data-job]');
   if ($('main').dataset.view === 'courses') world?.focus(course?.dataset.skill, Number(course?.dataset.level));
   if ($('main').dataset.view === 'jobs' && event.target.id !== 'world') world?.destination(job?.dataset.job); // the scene knows its own towers
 }

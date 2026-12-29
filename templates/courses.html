@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import course_text, state, status_button %}
+{% from '_macros.html' import course_text, learn_link, state, status_button %}
 {% block title %}Courses{% endblock %}
 {% block view %}courses{% endblock %}
 {% block main %}
@@ -10,6 +10,7 @@
   {% for skill, courses in plan %}
   <div class="gap">
     <h2>{{ skill.skill }}</h2><p class="due">{{ state(skill) }}</p>
+    {{ learn_link(skill.skill) }}
     <ul class="list">
       {% for c in courses %}
       <li data-skill="{{ skill.skill }}" data-level="{{ LEVELS.index(c.difficulty) + 1 }}">{{ course_text(c) }}

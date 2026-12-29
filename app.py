@@ -17,6 +17,7 @@ from admin import admin
 from analysis import LEVELS, RANK, SKILLS, canonical, closest_jobs, extract_skills, gap, recommend, resume_text
 from db import db, log, row, rows
 from forms import Invalid, email_field, field, skill_rows
+from guide import GUIDE
 
 STATUSES = ("Recommended", "In progress", "Completed")
 # Someone who has only looked around. Their first action turns them into a guest with a row of their own.
@@ -52,7 +53,7 @@ def csrf():
     return Markup('<input type="hidden" name="csrf" value="{}">').format(token)
 
 
-app.jinja_env.globals["LEVELS"] = LEVELS
+app.jinja_env.globals.update(LEVELS=LEVELS, GUIDE=GUIDE)
 app.jinja_env.filters["when"] = lambda text: f"{datetime.fromisoformat(text):%d %b %Y, %H:%M}"
 
 
@@ -123,9 +124,9 @@ def latest_analysis():
     return {**found, "skills": json.loads(found["result"])} if found else None
 
 
-def my_courses(where):
+def my_courses(where, *args):
     return rows("SELECT * FROM recommendations JOIN courses USING (course_id) WHERE user_id = ? AND "
-                + where + " ORDER BY recommendation_id", g.user["user_id"])
+                + where + " ORDER BY recommendation_id", g.user["user_id"], *args)
 
 
 def save_skills(pairs, source):
@@ -339,6 +340,25 @@ def courses():
     return render_template("courses.html", analysis=latest, plan=course_plan(latest))
 
 
+@app.get("/learn/<path:name>")
+def learn(name):
+    """How to get from what the user knows of a skill to the level their job needs, one stage per level."""
+    name = canonical(name)
+    guide = GUIDE.get(name) or abort(404)
+    have = {s["skill_name"].casefold(): RANK[s["skill_level"]] for s in user_skills()}
+    latest = latest_analysis()
+    need = next((s["need"] for s in latest["skills"] if s["skill"].casefold() == name.casefold()), 0) if latest else 0
+    mine = {c["course_id"]: c for c in my_courses("missing_skill = ? COLLATE NOCASE", name)}
+    courses = [mine.get(c["course_id"], c) for c in
+               rows("SELECT *, NULL AS recommendation_id, '' AS status FROM courses WHERE skill_covered = ?", name)]
+    stages = [(level, *guide[level], [c for c in courses if c["difficulty"] == level])
+              for level in LEVELS[:need or len(LEVELS)] if level in guide]
+    return render_template("learn.html", name=name, have=have.get(name.casefold(), 0), need=need, stages=stages,
+                           role=latest["role_name"] if need else "",
+                           first=[(skill, level, have.get(skill.casefold(), 0) >= RANK[level])
+                                  for skill, level in guide["first"].items()])
+
+
 @app.post("/courses/<int:recommendation_id>/status")
 def course_status(recommendation_id):
     status, level = request.form.get("status"), request.form.get("level")
@@ -396,6 +416,8 @@ def skills():
                 flash(f"{name} saved as {level}." if pairs else f"{name} removed.")
         except Invalid as error:
             flash(str(error), "error")
+        if request.form.get("then") == "path" and canonical(request.form.get("name", "")) in GUIDE:
+            return redirect(url_for("learn", name=canonical(request.form["name"])))
         return redirect(url_for("analysis" if live == "analysis" else "skills"))
     return render_template("skills.html", skills=user_skills(), known=known_skills())
 
