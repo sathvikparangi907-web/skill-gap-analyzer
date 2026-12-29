@@ -386,6 +386,31 @@ class Site(unittest.TestCase):
         for skill in guide.GUIDE:
             before(skill)
 
+    def test_every_skill_goes_up_to_advanced(self):
+        courses = {(skill, level) for skill, level, *_ in seed.COURSES}
+        for skill, steps in guide.GUIDE.items():
+            for level in analysis.LEVELS:
+                with self.subTest(skill=skill, level=level):
+                    self.assertGreaterEqual(len(steps[level][0]), 3)
+                    self.assertIn((skill, level), courses)
+
+    def test_going_beyond_the_job(self):
+        client = self.client()
+        role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'AI Engineer'")[0][0]
+        self.post(client, "/analysis", role_id=role)
+        score = self.scene(self.post(client, "/skills", name="Docker", level="Intermediate", live="analysis"))["score"]
+        page = client.get("/learn/Docker").text
+        self.assertIn("AI Engineer doesn't ask for this level", page)
+        self.assertIn("I've reached Advanced", page)
+        course = re.findall(r'action="(/courses/\d+/start)"', page)[-1]
+        self.assertIn("Docker Engine security is in progress", self.post(client, course))
+        self.assertIn("In progress</a>", client.get("/learn/Docker").text)
+        page = self.post(client, "/skills", name="Docker", level="Advanced", then="path")
+        self.assertIn("You're at Advanced, the highest level", page)
+        self.assertEqual(self.scene(page)["score"], score)  # more than the job needs doesn't count twice
+        self.assertEqual(self.post(client, "/courses/99999/start"), self.last.text)
+        self.assertEqual(self.last.status_code, 404)
+
     def test_learning_path(self):
         client = self.client()
         self.assertEqual(client.get("/learn/Juggling").status_code, 404)
@@ -398,7 +423,7 @@ class Site(unittest.TestCase):
         for text in ("Machine Learning Engineer needs Intermediate", "Know these first", 'href="/learn/Deep%20Learning"',
                      "Reach Beginner", "Reach Intermediate", "Learn the Basics", "Start course", "Tensors"):
             self.assertIn(text, page)
-        self.assertNotIn("Reach Advanced", page)
+        self.assertIn("Reach Advanced", page)
 
         page = self.post(client, "/skills", name="PyTorch", level="Beginner", then="path")
         self.assertIn("PyTorch saved as Beginner", page)
@@ -406,7 +431,7 @@ class Site(unittest.TestCase):
         self.assertEqual(page.count("I've reached"), 1)
         page = self.post(client, "/skills", name="PyTorch", level="Intermediate", then="path")
         self.assertIn("You've reached the level this job needs", page)
-        self.assertNotIn("I've reached", page)
+        self.assertIn("I've reached Advanced", page)
 
     def test_each_skill_has_its_own_card(self):
         client = self.client()
@@ -651,6 +676,17 @@ class Upgrade(unittest.TestCase):
                 self.run_sql("DELETE FROM job_roles WHERE role_name = 'Pilot'")
                 db.init()
                 self.assertEqual(self.run_sql(find + "'Pilot'"), [])
+
+    def test_new_courses_reach_an_older_database(self):
+        courses = seed.COURSES
+        with (mock.patch.object(db, "PATH", Path(folder.name) / "few-courses.db"),
+              mock.patch.object(seed, "COURSES", seed.COURSES[:87])):
+            db.init()
+            self.run_sql("PRAGMA application_id = 0", "DELETE FROM courses WHERE course_id = 1")  # an admin deleted it
+            with mock.patch.object(seed, "COURSES", courses):
+                for _ in range(2):  # and only once
+                    db.init()
+                    self.assertEqual(self.run_sql("SELECT COUNT(*) FROM courses"), [(len(courses) - 1,)])
 
     def test_older_database_and_idle_guests(self):
         def names():

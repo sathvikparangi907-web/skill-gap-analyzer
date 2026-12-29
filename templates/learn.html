@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import course_text, status_button %}
+{% from '_macros.html' import course_text %}
 {% block title %}Learn {{ name }}{% endblock %}
 {% block view %}courses{% endblock %}
 {% macro steps(level, learn, build, ready, courses) %}
@@ -14,7 +14,7 @@
     {% for c in courses %}
     <li>{{ course_text(c, 'h4') }}
       {% if c.status in ('In progress', 'Completed') %}<p><a href="{{ url_for('progress') }}">{{ c.status }}</a></p>
-      {% elif c.recommendation_id %}{{ status_button(c, 'In progress', 'Start course', 'minor') }}{% endif %}</li>
+      {% else %}<form method="post" action="{{ url_for('start_course', course_id=c.course_id) }}">{{ csrf() }}<button class="minor" aria-label="Start course: {{ c.course_name }}">Start course</button></form>{% endif %}</li>
     {% endfor %}
   </ul>
 </section>
@@ -26,8 +26,10 @@
 <section class="panel side wide" data-panel data-skill="{{ name }}" data-level="{{ [have + 1, need or 3]|min }}">
   <p><a href="{{ url_for('analysis' if role else 'skills') }}" data-back>Go back</a></p>
   <h1>Learn {{ name }}</h1>
-  {% if need and have >= need %}
-  <p>You've reached the level this job needs. {{ role }} asks for {{ LEVELS[need - 1] }}.</p>
+  {% if have == 3 %}
+  <p>You're at Advanced, the highest level{% if need %}. {{ role }} needs {{ LEVELS[need - 1] }}{% endif %}.</p>
+  {% elif need and have >= need %}
+  <p>You've reached the level this job needs. {{ role }} asks for {{ LEVELS[need - 1] }}, but you can keep going up to Advanced.</p>
   {% else %}
   <p>{{ "You're at " ~ LEVELS[have - 1] ~ '.' if have else "You're starting from nothing, and that's fine." }}
     {% if need %}{{ role }} needs {{ LEVELS[need - 1] }}.{% endif %} Work down this page one step at a time.</p>
@@ -51,6 +53,7 @@
       <details><summary>Look at these steps again</summary>{{ steps(level, learn, build, ready, courses) }}</details>
       {% else %}
       <h2>Reach {{ level }}</h2>
+      {% if 0 < need < rank %}<p class="due">{{ role }} doesn't ask for this level. It's here if you want to go further.</p>{% endif %}
       {{ steps(level, learn, build, ready, courses) }}
       {% if rank == have + 1 %}
       <form method="post" action="{{ url_for('skills') }}">
@@ -62,7 +65,6 @@
     </li>
     {% endfor %}
   </ol>
-  {% if need > stages|length %}<p>We don't have steps for {{ LEVELS[need - 1] }} yet.</p>{% endif %}
   {% if role %}<p><a href="{{ url_for('analysis') }}">Back to my bridge</a></p>{% endif %}
 </section>
 {% endblock %}

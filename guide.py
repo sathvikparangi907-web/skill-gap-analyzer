@@ -1,4 +1,4 @@
-"""How to learn each skill, from knowing nothing up to the level a job asks for.
+"""How to learn each skill, from knowing nothing up to Advanced.
 
 GUIDE[skill]["first"] is what to know before starting. GUIDE[skill][level] is one stage: what to learn, in order,
 something to build with it, and how to tell that you've reached that level.
@@ -47,6 +47,10 @@ GUIDE = {
              "Checking data that arrives from an API"],
             "A typed app whose browser and server code share the same types.",
             "write a generic function and use types to stop invalid data reaching your code."),
+        A: (["Conditional and mapped types", "Inferring types", "Template literal types",
+             "Writing type declarations for a library", "Faster type checking in large projects"],
+            "A small typed library, such as a form checker, that works out its result types by itself.",
+            "write a type that computes another type, and explain a confusing compiler error."),
     },
     "Java": {
         "first": {},
@@ -73,6 +77,10 @@ GUIDE = {
              "Coroutines and Flow"],
             "A program that loads several things at once with coroutines and combines the results.",
             "turn Java-style code into natural Kotlin and run work in the background safely."),
+        A: (["Structured concurrency and cancellation", "StateFlow and SharedFlow", "Generics with in and out",
+             "Building a small language of your own (DSL)", "Kotlin Multiplatform"],
+            "A library with a neat DSL and coroutines that cancel properly, with tests.",
+            "find a leaking coroutine and design an interface other Kotlin developers enjoy using."),
     },
     # --- Web
     "HTML": {
@@ -85,6 +93,10 @@ GUIDE = {
              "Accessible structure and landmarks"],
             "A sign-up form that works with only a keyboard and explains its errors.",
             "build a form that is easy to use on a phone and with a screen reader."),
+        A: (["Custom elements", "Templates and slots", "The shadow DOM", "Resource hints and loading order",
+             "Structured data for search engines"],
+            "A reusable web component, such as a date picker, that works in any site.",
+            "build a component that others can use with only HTML, and explain how a browser loads a page."),
     },
     "CSS": {
         "first": {"HTML": B},
@@ -95,6 +107,10 @@ GUIDE = {
              "Dark mode and reduced motion", "Organising a larger stylesheet"],
             "A landing page that looks right from a small phone to a wide monitor.",
             "recreate a design you've been given at every screen size."),
+        A: (["How the browser lays out and paints", "Cascade layers and scope", "Container queries and subgrid",
+             "Scroll-driven animation", "Finding slow styles", "Planning CSS for a whole product"],
+            "A themed component library that stays smooth on a slow phone.",
+            "explain why a page stutters, fix it and set CSS rules a team can follow."),
     },
     "React": {
         "first": {"JavaScript": I, "HTML": B, "CSS": B},
@@ -105,6 +121,11 @@ GUIDE = {
              "Moving between pages with a router", "Sharing state with context or a store", "Testing components"],
             "A film search app with several pages, saved favourites and tests.",
             "build an app with several pages that talks to a server, and explain why a component re-renders."),
+        A: (["Refs, and working with things outside React", "Removing effects you don't need",
+             "Finding slow renders with the Profiler", "Suspense and code splitting",
+             "Server rendering and server components"],
+            "Take a slow app, measure it, and write up how you made it at least twice as fast.",
+            "plan the structure of a large app and fix performance problems by measuring, not guessing."),
     },
     "Node.js": {
         "first": {"JavaScript": I},
@@ -115,6 +136,10 @@ GUIDE = {
              "Settings and secrets in environment variables", "Testing and deploying"],
             "The server for a notes app, with accounts and a database, put online.",
             "build, test and deploy a server that other people can use."),
+        A: (["The event loop in depth", "Streams and backpressure", "Worker threads and clusters",
+             "Finding memory leaks", "Logging, monitoring and shutting down cleanly", "Security hardening"],
+            "A service that processes huge files with steady memory use and keeps running under heavy load.",
+            "find what limits a busy server and fix it without breaking its users."),
     },
     "REST APIs": {
         "first": {"Python": B},
@@ -126,6 +151,10 @@ GUIDE = {
              "Paging and filtering", "Documenting with OpenAPI", "Testing an API"],
             "An API for a library or a shop, with login, paging, documentation and tests.",
             "design an API that another developer can use from its documentation alone."),
+        A: (["Changing an API without breaking its users", "Safe retries with idempotency keys", "Caching with ETags",
+             "Rate limits", "Events and webhooks", "When to use GraphQL or gRPC instead"],
+            "Version 2 of your API, with version 1 still working, plus rate limits and webhooks.",
+            "write API rules for a team and review another person's design."),
     },
     "Spring Boot": {
         "first": {"Java": I, "REST APIs": B},
@@ -137,6 +166,11 @@ GUIDE = {
              "Tests with MockMvc", "Packaging and deploying"],
             "An order service with a database, login and tests.",
             "build a service with separate controller, service and repository layers, and test each one."),
+        A: (["Health checks and metrics with Actuator", "Writing your own auto-configuration",
+             "Messaging with Kafka or RabbitMQ", "Splitting an app into services", "Caching and database tuning",
+             "Tracing requests across services"],
+            "Two services that talk through messages, with metrics and tracing.",
+            "keep a service healthy in production and find which part of a request is slow."),
     },
     # --- Data
     "SQL": {
@@ -164,6 +198,10 @@ GUIDE = {
              "Cleaning data with Power Query"],
             "A one-page sales dashboard made from a raw export.",
             "turn a messy export into a PivotTable that answers a question."),
+        A: (["Array formulas and dynamic arrays", "LET and LAMBDA", "What-if analysis and Solver",
+             "Power Pivot and the data model", "Automating work with macros or Office Scripts"],
+            "A financial model with scenarios that refreshes its own data.",
+            "build a model other people can check, change and trust."),
     },
     "Pandas": {
         "first": {"Python": B},
@@ -175,6 +213,10 @@ GUIDE = {
              "Chaining steps clearly", "Working faster without loops"],
             "Combine three messy files into one clean table with a notebook that explains each step.",
             "join and reshape data without writing a loop over the rows."),
+        A: (["Memory use and categories", "Speeding up code with Numba and Cython", "Rows with several index levels",
+             "Data bigger than memory, with chunks, Polars or Dask", "Testing data pipelines"],
+            "Make a slow notebook ten times faster and turn it into a tested script.",
+            "process data that doesn't fit in memory and prove the result is right."),
     },
     "Statistics": {
         "first": {},
@@ -200,6 +242,10 @@ GUIDE = {
              "Telling a story with annotations"],
             "Find a bad chart in the news, rebuild it and explain each change.",
             "make a chart that shows its main point within a few seconds."),
+        A: (["The principles behind good figures", "Showing uncertainty", "Maps and networks",
+             "Interactive charts with Plotly or D3", "A chart style for a whole team"],
+            "An interactive story about a dataset you care about, published online.",
+            "show uncertain or complicated data honestly to people who aren't experts."),
     },
     "Power BI": {
         "first": {"Excel": B},
@@ -211,6 +257,11 @@ GUIDE = {
              "Row-level security", "Making a report faster"],
             "A report of several pages with a star schema and measures for growth over last year.",
             "write a measure with CALCULATE and explain how filters change it."),
+        A: (["Advanced DAX and filter context", "Finding slow visuals with Performance Analyzer",
+             "Tuning models with DAX Studio", "Incremental refresh and large models",
+             "Releasing reports through test and live stages"],
+            "Take a slow report with a large model and cut its loading time in half.",
+            "design a shared model that many reports use, and explain why a measure is slow."),
     },
     "Apache Spark": {
         "first": {"Python": I, "SQL": I},
@@ -222,6 +273,10 @@ GUIDE = {
              "Reading the Spark UI", "Streaming data"],
             "A job that cleans several gigabytes of public data and saves it as partitioned Parquet.",
             "use the Spark UI to find why a job is slow and fix it."),
+        A: (["Reading query plans", "Adaptive query execution", "Fixing skewed data", "Join strategies",
+             "Memory and cluster settings", "Reliable streaming"],
+            "Tune a job on a large dataset and record what each change saved.",
+            "read a physical plan and predict which step will be the slowest."),
     },
     "Apache Airflow": {
         "first": {"Python": I, "SQL": B, "Docker": B},
@@ -232,6 +287,11 @@ GUIDE = {
              "Waiting for files with sensors", "Testing workflows"],
             "A pipeline that loads daily data into Postgres and can be rerun without making duplicates.",
             "rerun last week's data safely after a failure."),
+        A: (["Creating workflows from settings", "Writing your own operators",
+             "Running tasks on Kubernetes or Celery", "Keeping the scheduler fast",
+             "Monitoring and data quality checks"],
+            "A set of pipelines built from one settings file, with tests and alerts.",
+            "run Airflow for a team and keep hundreds of tasks dependable."),
     },
     # --- AI
     "Machine Learning": {
@@ -259,6 +319,10 @@ GUIDE = {
              "Sequence models and attention", "Reading training curves"],
             "Build and tune a network for images or text, and record what each change did.",
             "work out from its training curves why a network isn't learning."),
+        A: (["Writing backpropagation yourself", "Transformers from scratch", "Training on several graphics cards",
+             "Generative models such as diffusion", "Reading and repeating research papers"],
+            "Build a small GPT from scratch, then repeat one result from a paper.",
+            "read a new paper, build its main idea and judge whether its claims hold."),
     },
     "PyTorch": {
         "first": {"Python": B, "Deep Learning": B},
@@ -271,6 +335,11 @@ GUIDE = {
              "Putting a model online"],
             "An image classifier for your own photos, built with transfer learning and put online for others to try.",
             "take a new dataset, train a good model on it and explain how you improved it."),
+        A: (["Your own layers and gradient functions", "Finding slow steps with the profiler",
+             "torch.compile and mixed precision", "Training on several graphics cards",
+             "Exporting and shrinking models"],
+            "Train one model on two or more graphics cards and compare its speed and accuracy with one.",
+            "make training much faster and explain where the time went."),
     },
     "Generative AI": {
         "first": {"Python": I, "REST APIs": B},
@@ -282,6 +351,10 @@ GUIDE = {
              "Fine-tuning, and when it's worth it", "Measuring the quality of answers"],
             "An assistant that answers questions about your course notes and shows where each answer came from.",
             "build an assistant on your own documents and measure how often it is right."),
+        A: (["Building a language model from scratch", "Tokenisers and training data", "Fine-tuning with LoRA",
+             "Serving models quickly and cheaply", "Agents with several steps", "Safety testing"],
+            "Train a tiny language model yourself, then fine-tune an open one and measure the difference.",
+            "choose between prompting, RAG and fine-tuning with evidence, and run the result reliably."),
     },
     # --- Running software
     "Git": {
@@ -294,6 +367,10 @@ GUIDE = {
              "Finding lost work with reflog", "Working in a team with reviews"],
             "Contribute a small fix to an open source project, or practise with a friend on one repository.",
             "fix a conflict calmly and get back work that seemed lost."),
+        A: (["How Git stores objects, trees and refs", "Finding a bad commit with bisect", "Hooks",
+             "Submodules and very large repositories", "Rewriting history safely"],
+            "Write a tiny version of git add and git commit in a language you know.",
+            "explain what each command changes inside .git and rescue a broken repository."),
     },
     "Linux": {
         "first": {},
@@ -305,6 +382,10 @@ GUIDE = {
              "Logs, disks and memory"],
             "A script that backs up a folder every night, deletes old copies and logs what it did.",
             "log in to a server you've never seen and find out why something isn't working."),
+        A: (["How a system boots", "Building a kernel and system from source",
+             "Tracing programs with strace and perf", "Namespaces and cgroups", "Tuning and hardening a server"],
+            "Build your own system with Linux From Scratch.",
+            "find the cause of a slow or failing server from the kernel up."),
     },
     "Docker": {
         "first": {"Linux": B},
@@ -316,6 +397,11 @@ GUIDE = {
              "Secrets and settings", "Running without root, and scanning images", "Pushing to a registry"],
             "Shrink an image to less than half its size and publish it.",
             "containerise an app with several parts and work out why a container won't start."),
+        A: (["How namespaces and cgroups make a container", "Rootless mode and capabilities",
+             "Seccomp and AppArmor profiles", "Building for several processor types",
+             "Signing images and listing their contents"],
+            "Harden an image and its settings, then write down each risk you removed.",
+            "review a container setup for security and explain what isolates it from the host."),
     },
     "Kubernetes": {
         "first": {"Docker": I, "Linux": B},
@@ -327,6 +413,10 @@ GUIDE = {
              "Monitoring and finding faults"],
             "Deploy an app with a database, a web address, health checks and monitoring.",
             "find out why a pod keeps crashing and fix it."),
+        A: (["How the control plane works", "Setting up a cluster by hand", "Access rules and network policies",
+             "Autoscaling", "Custom resources and operators", "Upgrades and backups"],
+            "Set up a cluster by hand with Kubernetes The Hard Way, then break it and repair it.",
+            "run a cluster for other teams and recover it when part of it fails."),
     },
     "AWS": {
         "first": {"Linux": B, "Networking": B},
@@ -338,6 +428,10 @@ GUIDE = {
              "Monitoring with CloudWatch", "Designing for failure and cost"],
             "An app that keeps running when one server fails, with a diagram and an estimate of its cost.",
             "choose services for a set of requirements and defend the choice."),
+        A: (["The pillars of the Well-Architected Framework", "Several accounts and central rules",
+             "Running in more than one region", "Security at scale", "Cutting costs", "Planning for disasters"],
+            "Review one of your designs against the framework and fix its three biggest risks.",
+            "design a system for many users and defend its cost, safety and recovery plan."),
     },
     "Terraform": {
         "first": {"AWS": B},
@@ -349,6 +443,10 @@ GUIDE = {
              "for_each and conditions", "Importing things that already exist", "Running Terraform in CI"],
             "A module for a web app that you can create twice, once for testing and once for real.",
             "work on the same infrastructure as a teammate without breaking it."),
+        A: (["Writing your own provider", "Testing modules", "Rules that check plans automatically",
+             "Splitting up large state files", "Refactoring without rebuilding anything"],
+            "A provider for a small API of your own, with tests.",
+            "design how a whole company organises its Terraform code."),
     },
     "CI/CD": {
         "first": {"Git": B},
@@ -360,6 +458,10 @@ GUIDE = {
              "Test and live environments", "Safe releases and rolling back"],
             "A pipeline that tests, builds and deploys an app when you merge.",
             "release a change with one merge and undo it quickly if it goes wrong."),
+        A: (["Releasing to a few users first (canaries)", "Blue-green releases", "Feature flags", "GitOps",
+             "Protecting the pipeline itself", "Measuring how well you deliver"],
+            "A pipeline that releases to a small share of traffic and undoes itself when errors rise.",
+            "design releases that find a bad change before most people notice it."),
     },
     # --- Foundations
     "Data Structures and Algorithms": {
@@ -386,6 +488,10 @@ GUIDE = {
         I: (["Splitting networks into subnets", "TCP and UDP", "Routing", "VLANs", "Firewalls and NAT", "Reading traffic in Wireshark"],
             "An office network in Cisco Packet Tracer with separate departments and internet access.",
             "work out subnets by hand and find a connection fault one layer at a time."),
+        A: (["Building TCP yourself", "Congestion control", "Routing between networks with BGP",
+             "Software-defined networks", "Automating network devices", "HTTP/3 and QUIC"],
+            "Work through the Stanford CS 144 labs and build a working TCP.",
+            "explain a hard network fault from a packet capture and design a network that survives a failure."),
     },
     "Cybersecurity": {
         "first": {"Networking": B, "Linux": B},
@@ -397,6 +503,10 @@ GUIDE = {
              "Responding to an incident", "Testing only what you have permission to test"],
             "Solve 20 practice labs and write a report on three of them as if for a client.",
             "find a weakness in a practice lab, explain its risk and recommend a fix."),
+        A: (["Reverse engineering", "Memory errors and how they're exploited", "Cryptography in practice",
+             "Hunting for threats", "Forensics", "Reporting weaknesses responsibly"],
+            "Earn a belt on pwn.college and write up how you solved the hardest challenge.",
+            "test a system you have permission to test, from first look to final report."),
     },
     "Android": {
         "first": {"Kotlin": B},
@@ -408,6 +518,10 @@ GUIDE = {
              "Testing", "Tablets, dark mode and accessibility", "Preparing a release"],
             "A news or notes app that still works without a connection.",
             "build an app that survives rotation, lost connections and small screens."),
+        A: (["Measuring start-up and smoothness", "Baseline Profiles", "Splitting an app into modules",
+             "Custom layouts and drawing in Compose", "Finding memory leaks", "Automating releases"],
+            "Measure an app you built, then make it start faster and scroll smoothly on an old phone.",
+            "plan the structure of a large app and prove a performance fix with numbers."),
     },
     # --- Testing and teamwork
     "Software Testing": {
@@ -420,6 +534,10 @@ GUIDE = {
              "Stand-ins for other systems", "Regression testing"],
             "A test plan and automated tests for a small open source project.",
             "plan the testing for a new feature and automate the parts worth automating."),
+        A: (["Test strategy for a whole product", "Tests that check many inputs (property-based)",
+             "Checking your tests with mutation testing", "Load and security testing", "Removing unreliable tests"],
+            "A test strategy for a real open source project, with its riskiest part automated.",
+            "decide what a team should and shouldn't test, and defend it with evidence."),
     },
     "Selenium": {
         "first": {"Python": B, "HTML": B, "Software Testing": B},
@@ -431,6 +549,11 @@ GUIDE = {
              "Fixing tests that fail at random", "Running tests in CI"],
             "A suite that tests a practice shop from search to checkout.",
             "keep a suite easy to change when the website changes."),
+        A: (["Running a Grid on several machines", "Grid with Docker or Kubernetes",
+             "Listening to browser events with WebDriver BiDi", "Comparing how pages look",
+             "Reports that explain failures"],
+            "Run your suite on a Grid with three browsers at once and compare the time taken.",
+            "design a test framework that a whole team can use and trust."),
     },
     "Agile": {
         "first": {},
@@ -442,6 +565,10 @@ GUIDE = {
              "Measuring flow without pressuring people"],
             "Lead a small team through three sprints and change one thing after each.",
             "run a sprint and use what you learned to improve the next one."),
+        A: (["Several teams on one product", "Planning across teams", "Coaching a team",
+             "Product goals and measuring results", "Changing how an organisation works"],
+            "Plan how three teams would build one product together, and present the trade-offs.",
+            "help several teams improve without forcing one method on them."),
     },
     # --- Design
     "UX Design": {
@@ -454,6 +581,11 @@ GUIDE = {
              "Accessible design", "Presenting a case study"],
             "A full case study, from research to a tested prototype, for your portfolio.",
             "run your own research, change the design because of it and show the difference it made."),
+        A: (["Planning research over a whole project", "Mixing numbers with interviews",
+             "Research with people who are often left out", "Designing a whole service",
+             "Showing the value of design", "Leading a design review"],
+            "Research and improve a whole service, such as college admissions, not just its screens.",
+            "lead research for a product and change its direction with what you found."),
     },
     "Figma": {
         "first": {},
@@ -464,6 +596,10 @@ GUIDE = {
              "Handing designs to developers"],
             "A small design system with buttons, fields and cards, used to design three screens.",
             "change one component and have every screen update correctly."),
+        A: (["Variables across several modes and brands", "Prototypes with variables and conditions",
+             "Design tokens shared with code", "Versioning a design system", "Writing a simple plugin"],
+            "A design system for two brands with light and dark modes, linked to code.",
+            "run a design system that several teams depend on."),
     },
     "Accessibility": {
         "first": {"HTML": B},
@@ -475,5 +611,10 @@ GUIDE = {
              "Automated checks and their limits", "Testing with disabled people"],
             "Fix the problems you found in an open source site, or build an accessible menu and dialog.",
             "build a custom control that works with mouse, touch, keyboard and screen reader."),
+        A: (["Testing a whole site with WCAG-EM", "Writing a report people act on",
+             "Complex widgets such as grids and editors", "Accessible documents and video", "Laws and standards",
+             "Building it into a team's work"],
+            "A full WCAG-EM evaluation of a real website, with the most important fixes first.",
+            "evaluate a whole site, explain the results and help a team fix them."),
     },
 }

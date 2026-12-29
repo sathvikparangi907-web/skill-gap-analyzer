@@ -342,7 +342,7 @@ def courses():
 
 @app.get("/learn/<path:name>")
 def learn(name):
-    """How to get from what the user knows of a skill to the level their job needs, one stage per level."""
+    """How to get from what the user knows of a skill to Advanced, one stage per level. The job may need less."""
     name = canonical(name)
     guide = GUIDE.get(name) or abort(404)
     have = {s["skill_name"].casefold(): RANK[s["skill_level"]] for s in user_skills()}
@@ -352,11 +352,25 @@ def learn(name):
     courses = [mine.get(c["course_id"], c) for c in
                rows("SELECT *, NULL AS recommendation_id, '' AS status FROM courses WHERE skill_covered = ?", name)]
     stages = [(level, *guide[level], [c for c in courses if c["difficulty"] == level])
-              for level in LEVELS[:need or len(LEVELS)] if level in guide]
+              for level in LEVELS if level in guide]
     return render_template("learn.html", name=name, have=have.get(name.casefold(), 0), need=need, stages=stages,
                            role=latest["role_name"] if need else "",
                            first=[(skill, level, have.get(skill.casefold(), 0) >= RANK[level])
                                   for skill, level in guide["first"].items()])
+
+
+@app.post("/courses/<int:course_id>/start")
+def start_course(course_id):
+    """Start any course, including one that the user's job doesn't call for."""
+    course = row("SELECT * FROM courses WHERE course_id = ?", course_id) or abort(404)
+    with db():
+        db().execute("INSERT INTO recommendations (user_id, course_id, missing_skill, status, is_current)"
+                     " VALUES (?, ?, ?, 'In progress', 0)"
+                     " ON CONFLICT (user_id, course_id) DO UPDATE SET status = 'In progress'",
+                     (g.user["user_id"], course_id, canonical(course["skill_covered"])))
+        log("course in progress", course["course_name"])
+    flash(f"{course['course_name']} is in progress.")
+    return redirect(url_for("progress"))
 
 
 @app.post("/courses/<int:recommendation_id>/status")

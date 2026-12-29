@@ -42,7 +42,7 @@
 {% for s in analysis.skills if s.skill != gap %}
 <section class="panel next" data-part="next-{{ s.skill }}" data-for="{{ s.skill }}" hidden>
   <h2>{{ s.skill }}</h2>
-  <p class="soft">{% if s.status == 'met' %}You have the level this job needs.{% else %}{{ "You're at " ~ LEVELS[s.have - 1] ~ '.' if s.have else "You haven't started this yet." }} This job needs {{ LEVELS[s.need - 1] }}.{% endif %}</p>
+  <p class="soft">{% if s.status == 'met' %}You have the level this job needs.{{ ' You can go on to Advanced.' if s.have < 3 }}{% else %}{{ "You're at " ~ LEVELS[s.have - 1] ~ '.' if s.have else "You haven't started this yet." }} This job needs {{ LEVELS[s.need - 1] }}.{% endif %}</p>
   {{ learn_link(s.skill) }}
   {% set back %}<button class="text" type="button" data-choose="">{{ 'Back to my next gap' if gap else 'Go back' }}</button>{% endset %}
   {% if s.skill in first %}{{ study(first[s.skill], back) }}{% else %}{{ back }}{% endif %}
