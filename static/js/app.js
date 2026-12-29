@@ -49,10 +49,19 @@ async function load(url, options) {
   }
 }
 
+// The card beside the bridge follows the skill you choose. With none chosen it shows the next gap.
+let chosen = '';
+function choose(skill) {
+  chosen = skill;
+  const cards = [...document.querySelectorAll('.next')], card = cards.find(c => chosen && c.dataset.for === chosen) ?? cards[0];
+  for (const c of cards) c.hidden = c !== card;
+}
+
 const address = () => location.pathname + location.search;
 let shown = address();
 
 function swap(page) {
+  chosen = '';
   document.title = page.title;
   $('main', page).classList.toggle('same', $('main', page).dataset.view === $('main').dataset.view); // nothing slides in again
   $('header').replaceWith($('header', page));
@@ -68,7 +77,8 @@ async function visit(url, options = {}, remember = true) {
   // A form that answers without redirecting has no address of its own to go back to.
   if (remember && (!options.method || result.moved)) {
     const next = result.url.pathname + result.url.search;
-    history[next === shown ? 'replaceState' : 'pushState'](null, '', next + hash);
+    if (next === shown) history.replaceState(history.state, '', next + hash);
+    else history.pushState('inside', '', next + hash); // so "Go back" knows there is a page of ours to return to
   }
   shown = address();
   const target = hash && document.getElementById(hash.slice(1));
@@ -83,11 +93,17 @@ document.addEventListener('click', event => {
     const listed = [...document.querySelectorAll('main [data-job]')].find(b => b.dataset.job === place);
     if (listed) listed.click(); else visit(`${$('.search').action}?q=${encodeURIComponent(place)}`);
   }
-  const link = event.target.closest('a[href]');
+  const link = event.target.closest('a[href]'), skill = event.target.closest('main[data-view=bridge] form.skill');
+  const back = event.target.closest('[data-choose]');
+  if (back || (skill && !link)) {
+    choose(back ? '' : skill.elements.name.value);
+    world?.focus(chosen);
+  }
   if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   if (link.target || link.origin !== location.origin || (link.hash && link.pathname === location.pathname)) return;
   event.preventDefault();
-  visit(link.href);
+  if ('back' in link.dataset && history.state === 'inside') history.back();
+  else visit(link.href);
 });
 
 let sending = false;
@@ -116,7 +132,8 @@ document.addEventListener('change', event => {
   const form = event.target.closest('form[data-live]');
   if (!form) return;
   form.dataset.level = LEVELS.indexOf(event.target.value);
-  world?.focus(form.elements.name.value);
+  choose(form.elements.name.value);
+  world?.focus(chosen);
   const body = new FormData(form);
   queue = queue.then(async () => {
     const result = await load(form.action, { method: 'POST', body });
@@ -124,8 +141,12 @@ document.addEventListener('change', event => {
     if (!result.ok || $('.flash.error', result.page)) { swap(result.page); enter(); return; } // it wasn't saved
     for (const part of document.querySelectorAll('[data-part]')) {
       const fresh = $(`[data-part="${part.dataset.part}"]`, result.page);
-      if (fresh) part.replaceWith(fresh);
+      if (fresh) part.replaceWith(fresh); else part.remove(); // the next gap has moved on, so its cards have too
     }
+    for (const fresh of result.page.querySelectorAll('.next')) {
+      if (!$(`[data-part="${fresh.dataset.part}"]`)) $('main').append(fresh);
+    }
+    choose(chosen);
     world?.show(JSON.parse($('#state').textContent));
   });
 });

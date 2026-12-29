@@ -377,7 +377,7 @@ export function createWorld(canvas, labels, onPick) {
   function aim() {
     if (!state) return;
     const back = height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * pad.scale); // for the views that fit a space
-    covered = [...document.querySelectorAll('main .panel, .pitch > *, .jobs')].map(p => p.getBoundingClientRect());
+    covered = [...document.querySelectorAll('main .panel:not([hidden]), .pitch > *, .jobs')].map(p => p.getBoundingClientRect());
     if (state.view === 'home') {
       STORY.eye.getPoint(progress, goalEye); STORY.look.getPoint(progress, goalLook);
       if (!wide) pad.goalY = height * mix(-.09, .12, smooth(0, .15, progress)); // below the headline, then above each story
@@ -410,8 +410,10 @@ export function createWorld(canvas, labels, onPick) {
     renderer.setSize(width, height, false);
     composer.setSize(width, height);
     zoom.value = height * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    // Centre the scene in the space the page's panels leave clear.
-    const main = document.querySelector('main'), panel = main.querySelector('[data-panel]'), next = main.querySelector('.next');
+    fit();
+  }
+  function fit() { // centre the scene in the space the page's panels leave clear
+    const main = document.querySelector('main'), panel = main.querySelector('[data-panel]'), next = main.querySelector('.next:not([hidden])');
     const left = panel ? panel.offsetLeft + panel.offsetWidth : 0, home = state?.view === 'home', head = document.querySelector('header').offsetHeight;
     const jobs = main.querySelector('.jobs'), floor = main.offsetTop + (jobs?.offsetTop ?? 0);
     pad.goalX = !wide ? 0 : home ? width * .13 : left / 2;
@@ -642,7 +644,7 @@ export function createWorld(canvas, labels, onPick) {
 
   return {
     story,
-    focus(skill, level) { focused = skill ? { skill, level } : null; aim(); wake(); },
+    focus(skill, level) { focused = skill ? { skill, level } : null; fit(); },
     destination(name) { pointed = name; wake(); },
     show(next) {
       const moved = state?.view !== next.view, wasDone = state?.mine && state.score === 100;

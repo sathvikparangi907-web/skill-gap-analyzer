@@ -20,6 +20,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scrollbar-color: #4a6da8 transparent; }
 body {
   margin: 0; color: #fff; font: 1.0625rem/1.5 Barlow, system-ui, sans-serif;
@@ -137,6 +138,7 @@ main[data-view=jobs] { display: flex; flex-direction: column; }
 .skill[data-level="1"] input[value=Beginner] + span,
 .skill[data-level="2"] :is(input[value=Beginner], input[value=Intermediate]) + span,
 .skill[data-level="3"] input:not([value=""]) + span { background: var(--work); border: 1.5px solid var(--work); color: var(--on-work); font-weight: 500; }
+@media (max-height: 800px) and (min-width: 901px) { .next h3 + p { display: none; } } /* leaves the bridge more room */
 .learn { justify-self: start; font-weight: 500; }
 
 /* --- Learning one skill: a route with a post at each level --- */

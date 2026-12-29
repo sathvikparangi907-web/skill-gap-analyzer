@@ -2,6 +2,13 @@
 {% from '_macros.html' import bridge, learn_link, level_buttons, resume_form, course_text, status_button %}
 {% block title %}{{ analysis.role_name }}{% endblock %}
 {% block view %}bridge{% endblock %}
+{% macro study(course, back='') %}
+  {{ course_text(course) }}
+  <div class="row">
+    {% if course.status == 'In progress' %}<a class="button" href="{{ url_for('progress') }}">Update my progress</a>{% else %}{{ status_button(course, 'In progress', 'Start course') }}{% endif %}
+    {% if back %}{{ back }}{% else %}<a href="{{ url_for('courses') }}">All my courses</a>{% endif %}
+  </div>
+{% endmacro %}
 {% block main %}
 <section class="panel side" data-panel>
   <div class="sign">
@@ -17,24 +24,29 @@
   </details>
   <p><a href="{{ url_for('skills') }}">Add skills this job doesn't ask for</a></p>
 </section>
-<section class="panel next" data-part="next">
+{# The next gap, then a card for each other skill. app.js shows the one you choose. #}
+<section class="panel next" data-part="next" data-for="{{ gap }}">
   {% if analysis.score == 100 %}
   <h2>You made it across</h2>
   <p>You have every skill at the level {{ analysis.role_name }} asks for.</p>
   <p><a class="button" href="{{ url_for('jobs') }}">Try another job</a></p>
-  {% elif step %}
-  {% set skill, course = step %}
-  <h2>Next gap: {{ skill.skill }}</h2>
-  {{ learn_link(skill.skill) }}
-  {{ course_text(course) }}
-  <div class="row">
-    {% if course.status == 'In progress' %}<a class="button" href="{{ url_for('progress') }}">Update my progress</a>{% else %}{{ status_button(course, 'In progress', 'Start course') }}{% endif %}
-    <a href="{{ url_for('courses') }}">All my courses</a>
-  </div>
+  {% elif gap %}
+  <h2>Next gap: {{ gap }}</h2>
+  {{ learn_link(gap) }}
+  {{ study(first[gap]) }}
   {% else %}
   <h2>No courses for these gaps yet</h2>
   <p>The catalogue doesn't cover what's left. Set your level yourself as you learn.</p>
   {% endif %}
 </section>
+{% for s in analysis.skills if s.skill != gap %}
+<section class="panel next" data-part="next-{{ s.skill }}" data-for="{{ s.skill }}" hidden>
+  <h2>{{ s.skill }}</h2>
+  <p class="soft">{% if s.status == 'met' %}You have the level this job needs.{% else %}{{ "You're at " ~ LEVELS[s.have - 1] ~ '.' if s.have else "You haven't started this yet." }} This job needs {{ LEVELS[s.need - 1] }}.{% endif %}</p>
+  {{ learn_link(s.skill) }}
+  {% set back %}<button class="text" type="button" data-choose="">{{ 'Back to my next gap' if gap else 'Go back' }}</button>{% endset %}
+  {% if s.skill in first %}{{ study(first[s.skill], back) }}{% else %}{{ back }}{% endif %}
+</section>
+{% endfor %}
 {{ bridge(analysis.skills) }}
 {% endblock %}

@@ -24,6 +24,7 @@
 {% endmacro %}
 {% block main %}
 <section class="panel side wide" data-panel data-skill="{{ name }}" data-level="{{ [have + 1, need or 3]|min }}">
+  <p><a href="{{ url_for('analysis' if role else 'skills') }}" data-back>Go back</a></p>
   <h1>Learn {{ name }}</h1>
   {% if need and have >= need %}
   <p>You've reached the level this job needs. {{ role }} asks for {{ LEVELS[need - 1] }}.</p>

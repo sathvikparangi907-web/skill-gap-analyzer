@@ -329,8 +329,8 @@ def analysis():
         return redirect(url_for("analysis"))
     if not (latest := latest_analysis()):
         return redirect(url_for("jobs"))
-    step = next(((skill, courses[0]) for skill, courses in course_plan(latest) if courses), None)
-    return render_template("analysis.html", analysis=latest, step=step)
+    first = {skill["skill"]: courses[0] for skill, courses in course_plan(latest) if courses}  # a course for each gap
+    return render_template("analysis.html", analysis=latest, first=first, gap=next(iter(first), ""))
 
 
 @app.get("/courses")

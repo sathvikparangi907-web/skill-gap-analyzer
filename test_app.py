@@ -408,6 +408,22 @@ class Site(unittest.TestCase):
         self.assertIn("You've reached the level this job needs", page)
         self.assertNotIn("I've reached", page)
 
+    def test_each_skill_has_its_own_card(self):
+        client = self.client()
+        role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'AI Engineer'")[0][0]
+        self.post(client, "/analysis", role_id=role)
+        self.post(client, "/skills", name="Python", level="Advanced", live="analysis")
+        page = html.unescape(self.post(client, "/skills", name="Machine Learning", level="Beginner", live="analysis"))
+        cards = {name: (hidden, text) for name, hidden, text in
+                 re.findall(r'<section class="panel next"[^>]*data-for="([^"]*)"( hidden)?>(.*?)</section>', page, re.S)}
+        self.assertEqual(set(cards), set(next(needs for name, _, needs in seed.ROLES if name == "AI Engineer")))
+        self.assertEqual([name for name, (hidden, _) in cards.items() if not hidden], ["Generative AI"])
+        for text in ("You're at Beginner. This job needs Intermediate.", "How to learn Machine Learning",
+                     "Intermediate Machine Learning", "Start course", "Back to my next gap"):
+            self.assertIn(text, cards["Machine Learning"][1])
+        self.assertIn("You have the level this job needs.", cards["Python"][1])
+        self.assertIn(">Go back</a>", client.get("/learn/Docker").text)
+
     def test_changing_skills(self):
         client = self.client()
         self.assertIn("SQL saved as Beginner", self.post(client, "/skills", name="mysql", level="Beginner"))
