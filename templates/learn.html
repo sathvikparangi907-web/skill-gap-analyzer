@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import course_text %}
+{% from '_macros.html' import course_text, quiz_link %}
 {% block title %}Learn {{ name }}{% endblock %}
 {% block view %}courses{% endblock %}
 {% macro steps(level, learn, build, ready, courses) %}
@@ -34,6 +34,7 @@
   <p>{{ "You're at " ~ LEVELS[have - 1] ~ '.' if have else "You're starting from nothing, and that's fine." }}
     {% if need %}{{ role }} needs {{ LEVELS[need - 1] }}.{% endif %} Work down this page one step at a time.</p>
   {% endif %}
+  {% if have %}<p>{{ quiz_link(name) }}</p>{% endif %}
   {% if first and not have %}
   <div class="gap">
     <h2>Know these first</h2>
@@ -58,7 +59,8 @@
       {% if rank == have + 1 %}
       <form method="post" action="{{ url_for('skills') }}">
         {{ csrf() }}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="then" value="path">
-        <button name="level" value="{{ level }}">I've reached {{ level }}</button>
+        <p>Think you're there? <a class="button" href="{{ url_for('quiz', name=name) }}">Take the quiz</a></p>
+        <button class="text" name="level" value="{{ level }}">I've reached {{ level }}</button>
       </form>
       {% endif %}
       {% endif %}

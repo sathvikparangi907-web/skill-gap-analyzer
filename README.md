@@ -8,7 +8,7 @@ optional.
 
 ## How it works
 
-1. **Your skills.** Set your level for each skill, or upload a resume and check the skills it finds.
+1. **Your skills.** Set your level for each skill, take a short quiz to check it, or upload a resume.
 2. **The gap.** The score is the levels you have divided by the levels the job needs.
 3. **Courses.** For each gap, it suggests courses that take you up to the level the job needs, easiest first.
 

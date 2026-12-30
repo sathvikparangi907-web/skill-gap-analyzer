@@ -19,6 +19,7 @@ CREATE TABLE skills (
     skill_name VARCHAR(100) NOT NULL COLLATE NOCASE,
     skill_level VARCHAR(50) NOT NULL CHECK (skill_level IN ('Beginner', 'Intermediate', 'Advanced')),
     source VARCHAR(50) NOT NULL CHECK (source IN ('Manual', 'Resume', 'Course')),
+    quizzed INTEGER NOT NULL DEFAULT 0,  -- the highest level passed in the quiz, 1 to 3
     UNIQUE (user_id, skill_name)
 );
 

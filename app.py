@@ -1,6 +1,7 @@
 """Web application: jobs, skills, resume upload, gap analysis, courses, progress and optional accounts."""
 import json
 import os
+import random
 import secrets
 import sqlite3
 from datetime import datetime, timedelta
@@ -18,6 +19,7 @@ from analysis import LEVELS, RANK, SKILLS, canonical, closest_jobs, extract_skil
 from db import db, log, row, rows
 from forms import Invalid, email_field, field, skill_rows
 from guide import GUIDE
+from quiz import PASS, QUIZ
 
 STATUSES = ("Recommended", "In progress", "Completed")
 # Someone who has only looked around. Their first action turns them into a guest with a row of their own.
@@ -127,6 +129,14 @@ def latest_analysis():
 def my_courses(where, *args):
     return rows("SELECT * FROM recommendations JOIN courses USING (course_id) WHERE user_id = ? AND "
                 + where + " ORDER BY recommendation_id", g.user["user_id"], *args)
+
+
+@app.template_global()
+def quizzed(name):
+    """The highest level (1 to 3) of a skill that the user has passed the quiz for, or 0."""
+    if "quizzed" not in g:
+        g.quizzed = {s["skill_name"].casefold(): s["quizzed"] for s in user_skills()}
+    return g.quizzed.get(name.casefold(), 0)
 
 
 def save_skills(pairs, source):
@@ -357,6 +367,37 @@ def learn(name):
                            role=latest["role_name"] if need else "",
                            first=[(skill, level, have.get(skill.casefold(), 0) >= RANK[level])
                                   for skill, level in guide["first"].items()])
+
+
+@app.route("/quiz/<path:name>", methods=["GET", "POST"])
+def quiz(name):
+    """Check a skill one level at a time, from Beginner. The result sets the user's level."""
+    name = canonical(name)
+    levels = QUIZ.get(name) or abort(404)
+    saved = row("SELECT * FROM skills WHERE user_id = ? AND skill_name = ?", g.user["user_id"], name)
+    have, passed = (RANK[saved["skill_level"]], saved["quizzed"]) if saved else (0, 0)
+    if passed == len(LEVELS):
+        return render_template("quiz.html", name=name, have=have, level=None)
+    level, questions = LEVELS[passed], levels[passed]
+    if request.method == "GET":
+        return render_template("quiz.html", name=name, have=have, level=level, rank=passed + 1, need=PASS, questions=[
+            (question, random.sample(options, len(options))) for question, *options in questions])
+    if request.form.get("level") != level:  # sent from an old page
+        return redirect(url_for("quiz", name=name))
+    marked = [(question, right, request.form.get(f"q{number}", "")) for number, (question, right, *_) in enumerate(questions)]
+    score = sum(answer == right for _, right, answer in marked)
+    now = max(have, passed + 1) if score >= PASS else passed
+    with db():
+        if now:
+            save_skills([(name, LEVELS[now - 1])], "Manual")
+            db().execute("UPDATE skills SET quizzed = ? WHERE user_id = ? AND skill_name = ?",
+                         (passed + (score >= PASS), g.user["user_id"], name))
+        else:
+            db().execute("DELETE FROM skills WHERE user_id = ? AND skill_name = ?", (g.user["user_id"], name))
+        log("passed quiz" if score >= PASS else "failed quiz", f"{name}, {level}")
+        refresh(milestone=now != have)
+    return render_template("quiz.html", name=name, have=now, before=have, level=level, rank=passed + 1, need=PASS,
+                           marked=marked, score=score)
 
 
 @app.post("/courses/<int:course_id>/start")

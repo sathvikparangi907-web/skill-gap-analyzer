@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ name }} quiz{% endblock %}
+{% block view %}courses{% endblock %}
+{% block main %}
+<section class="panel side wide" data-panel data-skill="{{ name }}" data-level="{{ rank or 3 }}">
+  <p><a href="{{ url_for('learn', name=name) }}" data-back>Go back</a></p>
+  {% if not level %}
+  <h1>You've passed every {{ name }} quiz</h1>
+  <p>There's nothing above Advanced. Pick another skill to check.</p>
+  {% elif marked %}
+  {% set passed = score >= need %}
+  <h1>{{ 'You passed the ' ~ level ~ ' quiz' if passed else 'Not yet at ' ~ level }}</h1>
+  <p>You got <strong>{{ score }} of {{ marked|length }}</strong> right{{ '' if passed else ', and ' ~ need ~ ' are needed to pass' }}.
+    {% if have != before or passed %}{{ 'Your ' ~ name ~ (' level is now ' if have != before else ' level stays at ') ~ LEVELS[have - 1] ~ '.' if have else "You don't have a " ~ name ~ ' level now.' }}{% endif %}</p>
+  <p class="row">
+    {% if passed and rank < 3 %}<a class="button" href="{{ url_for('quiz', name=name) }}">Try the {{ LEVELS[rank] }} quiz</a>
+    {% elif not passed %}<a class="button" href="{{ url_for('learn', name=name) }}">See what to learn</a>
+    <a href="{{ url_for('quiz', name=name) }}">Try again</a>{% endif %}
+  </p>
+  <h2>Your answers</h2>
+  <ol class="marked">
+    {% for question, right, answer in marked %}
+    <li><h3>{{ question }}</h3>
+      <p>{{ answer or 'No answer' }}</p>
+      {% if answer == right %}<p class="soft">Right</p>
+      {% else %}<p class="due">Not right</p>{% if passed %}<p>Right answer: {{ right }}</p>{% endif %}{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if not passed %}<p class="soft">You'll see the right answers once you pass.</p>{% endif %}
+  {% else %}
+  <h1>{{ name }}: {{ level }} quiz</h1>
+  <p>{{ questions|length }} questions. Get {{ need }} right to pass and {{ 'finish' if rank == 3 else 'go on to ' ~ LEVELS[rank] }}.
+    {% if have >= rank %}If you don't pass, your level will change from {{ LEVELS[have - 1] }} to {{ LEVELS[rank - 2] if rank > 1 else 'none' }}.{% endif %}</p>
+  <form class="quiz" method="post">
+    {{ csrf() }}<input type="hidden" name="level" value="{{ level }}">
+    {% for question, options in questions %}
+    {% set number = loop.index0 %}
+    <fieldset>
+      <legend>{{ loop.index }}. {{ question }}</legend>
+      {% for option in options %}<label><input type="radio" name="q{{ number }}" value="{{ option }}" required><span>{{ option }}</span></label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button>Check my answers</button>
+  </form>
+  {% endif %}
+  {% if g.user.user_id %}<p><a href="{{ url_for('analysis') }}">Back to my bridge</a></p>{% endif %}
+</section>
+{% endblock %}

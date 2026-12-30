@@ -62,6 +62,8 @@ def init():
                 con.execute(statement)
         elif "is_guest" not in columns:  # made before the site worked without an account
             con.execute("ALTER TABLE users ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0")
+        if columns and "quizzed" not in {column["name"] for column in con.execute("PRAGMA table_info(skills)")}:
+            con.execute("ALTER TABLE skills ADD COLUMN quizzed INTEGER NOT NULL DEFAULT 0")
         # Add the jobs and courses in seed.py that this database hasn't had yet. The number of each that it has had is
         # kept, so one that an admin deletes stays deleted.
         had = con.execute("PRAGMA user_version").fetchone()[0] or (9 if columns else 0)  # 9 before this was kept

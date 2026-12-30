@@ -20,8 +20,13 @@
 </ul>
 {% endmacro %}
 
+{% macro quiz_link(name) -%}
+{% set passed = quizzed(name) %}
+<a href="{{ url_for('quiz', name=name) }}" aria-label="{{ name }} quiz{{ ', ' ~ LEVELS[passed - 1] ~ ' passed' if passed }}">{{ 'Quiz passed: ' ~ LEVELS[passed - 1] if passed else 'Check my level' }}</a>
+{%- endmacro %}
+
 {% macro learn_link(name) -%}
-{% if name in GUIDE %}<a class="learn" href="{{ url_for('learn', name=name) }}">How to learn {{ name }}</a>{% endif %}
+{% if name in GUIDE %}<p class="learn"><a href="{{ url_for('learn', name=name) }}">How to learn {{ name }}</a> {{ quiz_link(name) }}</p>{% endif %}
 {%- endmacro %}
 
 {# One skill's level buttons. app.js saves each tap; without JavaScript there is a Save button. #}
@@ -35,7 +40,7 @@
     {% endif %}{% endfor %}
   </div>
   <noscript><button>Save</button></noscript>
-  {{ learn_link(name) }}
+  <div data-part="quiz-{{ name }}">{{ learn_link(name) }}</div>
 </form>
 {% endmacro %}
 

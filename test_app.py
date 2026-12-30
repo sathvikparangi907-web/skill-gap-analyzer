@@ -25,6 +25,7 @@ os.environ["DATABASE"] = str(Path(folder.name) / "test.db")
 
 import db  # noqa: E402
 import guide  # noqa: E402
+import quiz  # noqa: E402
 import seed  # noqa: E402
 import analysis  # noqa: E402
 import publish  # noqa: E402
@@ -433,6 +434,79 @@ class Site(unittest.TestCase):
         self.assertIn("You've reached the level this job needs", page)
         self.assertIn("I've reached Advanced", page)
 
+    def test_quiz_questions(self):
+        self.assertEqual(set(quiz.QUIZ), set(guide.GUIDE))
+        everything = []
+        for skill, levels in quiz.QUIZ.items():
+            self.assertEqual([len(questions) for questions in levels], [5, 5, 5], skill)
+            for questions in levels:  # choosing the longest answer each time mustn't be a way to pass
+                self.assertLess(sum(len(right) > max(map(len, wrong)) for _, right, *wrong in questions), quiz.PASS, skill)
+            for question, right, *wrong in sum(levels, []):
+                with self.subTest(skill=skill, question=question):
+                    self.assertEqual(len({right, *wrong}), 3)
+                    self.assertTrue(all(text == text.strip() != "" for text in (question, right, *wrong)))
+                    everything.append((skill, question))
+        self.assertEqual(len(everything), len(set(everything)))
+
+    def take(self, client, skill, level, right=5):
+        """Answer the quiz for a level, with this many right."""
+        answers = {f"q{number}": question[1 if number < right else 2]
+                   for number, question in enumerate(quiz.QUIZ[skill][RANK[level] - 1])}
+        return html.unescape(self.post(client, f"/quiz/{skill}", level=level, **answers))
+
+    def level(self, client, skill):
+        with client.session_transaction() as session:
+            found = self.sql("SELECT skill_level, quizzed FROM skills WHERE user_id = ? AND skill_name = ?",
+                             session["user_id"], skill)
+        return tuple(found[0]) if found else None
+
+    def test_quiz_goes_up_a_level_at_a_time(self):
+        client, users = self.client(), self.users()
+        self.assertEqual(client.get("/quiz/Juggling").status_code, 404)
+        page = client.get("/quiz/ci/cd").text
+        self.assertIn("CI/CD: Beginner quiz", page)
+        self.assertEqual(page.count('type="radio"'), 15)
+        self.assertEqual(self.users(), users)  # looking saves nothing
+        role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'Machine Learning Engineer'")[0][0]
+        self.post(client, "/analysis", role_id=role)
+        self.assertIn('href="/quiz/PyTorch"', client.get("/analysis").text)
+        self.assertIn('href="/quiz/PyTorch"', client.get("/learn/PyTorch").text)
+
+        page = self.take(client, "PyTorch", "Beginner", right=4)
+        self.assertIn("You passed the Beginner quiz", page)
+        self.assertIn("4 of 5", page)
+        self.assertEqual(self.level(client, "PyTorch"), ("Beginner", 1))
+        self.assertEqual(next(s["have"] for s in self.scene(page)["skills"] if s["skill"] == "PyTorch"), 1)
+        self.assertIn("PyTorch: Intermediate quiz", client.get("/quiz/PyTorch").text)
+        self.take(client, "PyTorch", "Beginner", right=0)  # an old page: this level is already passed
+        self.assertEqual(self.level(client, "PyTorch"), ("Beginner", 1))
+        self.take(client, "PyTorch", "Advanced")  # nor can a level be skipped
+        self.assertEqual(self.level(client, "PyTorch"), ("Beginner", 1))
+        for level in ("Intermediate", "Advanced"):
+            page = self.take(client, "PyTorch", level)
+        self.assertEqual(self.level(client, "PyTorch"), ("Advanced", 3))
+        self.assertIn("You've passed every PyTorch quiz", html.unescape(client.get("/quiz/PyTorch").text))
+
+    def test_quiz_corrects_a_level_that_was_too_high(self):
+        client = self.client()
+        self.post(client, "/skills", name="SQL", level="Advanced")
+        self.assertIn("your level will change from Advanced", client.get("/quiz/SQL").text)
+        self.assertIn("Your SQL level stays at Advanced", self.take(client, "SQL", "Beginner"))
+        self.assertEqual(self.level(client, "SQL"), ("Advanced", 1))  # not shown to be wrong yet
+        page = self.take(client, "SQL", "Intermediate", right=3)
+        self.assertIn("3 of 5", page)
+        self.assertIn("Your SQL level is now Beginner", page)
+        self.assertNotIn("Right answer:", page)  # or trying again would prove nothing
+        self.assertEqual(self.level(client, "SQL"), ("Beginner", 1))
+        self.post(client, "/skills", name="SQL", level="Intermediate")  # set by hand, so the quiz still stands at 1
+        self.assertEqual(self.level(client, "SQL"), ("Intermediate", 1))
+
+        self.post(client, "/skills", name="Git", level="Beginner")
+        self.assertIn("You don't have a Git level now", self.take(client, "Git", "Beginner", right=0))
+        self.assertIsNone(self.level(client, "Git"))
+        self.post(client, "/quiz/Git", level="Beginner")  # nothing answered
+        self.assertEqual(self.last.status_code, 200)
+
     def test_each_skill_has_its_own_card(self):
         client = self.client()
         role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'AI Engineer'")[0][0]
@@ -697,9 +771,10 @@ class Upgrade(unittest.TestCase):
         with mock.patch.object(db, "PATH", Path(folder.name) / "old.db"):
             db.init()
             run("INSERT INTO users (name, email, password, registration_date) VALUES ('Old', 'o@x.co', 'x', '2020-01-01')",
-                "ALTER TABLE users DROP COLUMN is_guest")  # as made by the first version
+                "ALTER TABLE users DROP COLUMN is_guest", "ALTER TABLE skills DROP COLUMN quizzed")  # as made by the first version
             db.init()
             self.assertEqual(names(), {"Old": 0})
+            self.assertEqual(run("SELECT quizzed FROM skills"), [])
             run(add + "(7, 'Idle', 'g7', '', '2020-01-01', 1), (8, 'Back', 'g8', '', '2020-01-01', 1),"
                       " (9, 'New', 'g9', '', date('now', 'localtime'), 1)",
                 "INSERT INTO activity_log (user_id, action, detail, ip) VALUES (8, 'saved skill', '', '')")
