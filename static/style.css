@@ -141,6 +141,19 @@ main[data-view=jobs] { display: flex; flex-direction: column; }
 @media (max-height: 800px) and (min-width: 901px) { .next h3 + p { display: none; } } /* leaves the bridge more room */
 .learn { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; font-weight: 500; }
 
+/* --- The study plan --- */
+.weeks { display: grid; gap: 1.5rem; scroll-margin-top: 1rem; }
+.weeks details > .weeks { padding-top: 1rem; }
+.week { display: grid; gap: .75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.week h2, .week h3, .week p { margin: 0; }
+.week h2 + p { margin-top: -.625rem; }
+.weeks .plain { gap: .5rem; margin-top: .5rem; }
+.weeks li { display: grid; grid-template-columns: 1.625rem 1fr; gap: .75rem; align-items: start; }
+.weeks li > a { grid-column: 2; justify-self: start; }
+.weeks li > span:only-child { grid-column: 2; }
+button.tick { display: grid; place-items: center; width: 1.625rem; height: 1.625rem; min-height: 0; padding: 0; border: 1.5px solid var(--edge); border-radius: 6px; background: none; color: #fff; }
+button.tick:hover { background: rgb(255 122 51 / .28); border-color: var(--work); color: #fff; }
+
 /* --- The quiz --- */
 .quiz, .quiz fieldset { display: grid; gap: .5rem; min-width: 0; }
 .quiz { gap: 1.75rem; }

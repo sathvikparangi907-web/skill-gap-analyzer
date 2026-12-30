@@ -22,7 +22,7 @@
   <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="34" height="34"><span>Skill Gap Analyzer</span></a>
   {% if scene.mine or not g.user.is_guest %}
   <nav aria-label="Main">
-    {% for endpoint, text in [('analysis', 'My bridge'), ('courses', 'Courses'), ('progress', 'Progress'), ('skills', 'Skills')] if scene.mine or endpoint == 'skills' %}
+    {% for endpoint, text in [('analysis', 'My bridge'), ('courses', 'Courses'), ('plan', 'Plan'), ('progress', 'Progress'), ('skills', 'Skills')] if scene.mine or endpoint == 'skills' %}
     <a href="{{ url_for(endpoint) }}"{{ ' aria-current=page' if request.endpoint == endpoint }}>{{ text }}</a>
     {% endfor %}
     {% if g.user.is_admin %}<a href="{{ url_for('admin.home') }}"{{ ' aria-current=page' if request.blueprint == 'admin' }}>Admin</a>{% endif %}

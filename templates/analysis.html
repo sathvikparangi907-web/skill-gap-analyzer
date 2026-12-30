@@ -22,6 +22,7 @@
     <summary>Fill this in from a resume (optional)</summary>
     {{ resume_form() }}
   </details>
+  {% if analysis.score < 100 %}<p><a href="{{ url_for('plan') }}">Plan my weeks and get a finish date</a></p>{% endif %}
   <p><a href="{{ url_for('skills') }}">Add skills this job doesn't ask for</a></p>
 </section>
 {# The next gap, then a card for each other skill. app.js shows the one you choose. #}

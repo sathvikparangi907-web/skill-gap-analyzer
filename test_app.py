@@ -14,6 +14,7 @@ import unittest
 import unittest.mock
 import zipfile
 import zlib
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -27,6 +28,7 @@ import db  # noqa: E402
 import guide  # noqa: E402
 import quiz  # noqa: E402
 import seed  # noqa: E402
+import study  # noqa: E402
 import analysis  # noqa: E402
 import publish  # noqa: E402
 from analysis import RANK, extract_skills, gap, recommend, resume_text  # noqa: E402
@@ -217,6 +219,41 @@ class Analysis(unittest.TestCase):
         for role, _, required in seed.ROLES:
             for skill, level in required.items():
                 self.assertGreaterEqual(best.get(skill, 0), RANK[level], f"{role}: {skill}")
+
+
+    def test_study_order(self):
+        for role, _, required in seed.ROLES:
+            with self.subTest(role=role):
+                steps = study.steps(gap({}, required)[1], {})
+                places = {(skill, level): place for place, (skill, level, _) in enumerate(steps)}
+                self.assertEqual(len(places), len(steps))  # nothing twice
+                for skill, level in required.items():
+                    self.assertIn((skill, RANK[level]), places)
+                for (skill, level), place in places.items():
+                    if level > 1:
+                        self.assertLess(places[skill, level - 1], place)
+                    else:
+                        for other, needed in guide.GUIDE[skill]["first"].items():
+                            self.assertLess(places[other, RANK[needed]], place, f"{other} before {skill}")
+        steps = study.steps(gap({"Python": "Beginner"}, {"PyTorch": "Beginner"})[1], {"python": 1})
+        self.assertIn(("Python", 2, "Deep Learning"), steps)
+        self.assertEqual(steps[-1], ("PyTorch", 1, ""))  # what the job itself asks for needs no reason
+
+    def test_study_weeks(self):
+        steps, today = [("Git", 1, ""), ("Flying", 1, "")], date(2026, 12, 30)
+        weeks = study.weeks(steps, set(), 10, today)
+        self.assertEqual((weeks[0]["start"], weeks[0]["end"], weeks[1]["start"]),
+                         (today, date(2027, 1, 5), date(2027, 1, 6)))
+        texts = [item["text"] for week in weeks for part in week["parts"] for item in part["items"] if not item["again"]]
+        learn, build, _ = guide.GUIDE["Git"]["Beginner"]
+        self.assertEqual(texts[:len(learn) + 1], [*learn, build])  # each once, in order
+        self.assertEqual(len(texts), len(set(texts)))
+        total = sum(hours for step in steps for *_, hours in study.items(*step[:2], set()))
+        self.assertEqual(len(weeks), -(-total // 10))
+        self.assertEqual(len(study.weeks(steps, set(), 1, today)), total)  # an hour a week still gets there
+        fewer = study.weeks(steps, {("Git", "Beginner", text) for text in learn}, 10, today)
+        self.assertLess(len(fewer), len(weeks))
+        self.assertEqual(study.weeks([], set(), 10, today), [])
 
 
 class Site(unittest.TestCase):
@@ -507,6 +544,40 @@ class Site(unittest.TestCase):
         self.post(client, "/quiz/Git", level="Beginner")  # nothing answered
         self.assertEqual(self.last.status_code, 200)
 
+    def test_study_plan(self):
+        client = self.client()
+        self.assertEqual(client.get("/plan").location, "/jobs")
+        role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'Machine Learning Engineer'")[0][0]
+        self.post(client, "/analysis", role_id=role)
+        page = client.get("/plan").text
+        self.assertIn("Make my plan", page)
+        self.assertNotIn("Next 7 days", page)
+        for wrong in ("0", "61", "00101", "ten", "", "\u00b2"):
+            self.assertIn("between 1 and 60", self.post(client, "/plan", hours=wrong), wrong)
+        slow = html.unescape(self.post(client, "/plan", hours="5"))
+        finish = r"Finish by (\d+ \w+ \d{4})"
+        page = html.unescape(self.post(client, "/plan", hours="20"))
+        self.assertNotEqual(re.search(finish, slow)[1], re.search(finish, page)[1])
+        for text in ("Next 7 days", "estimate", "Needed for Machine Learning", 'href="/quiz/Python"', 'href="/plan"'):
+            self.assertIn(text, page)
+        self.assertIn(f"{date.today().day} {date.today():%b} to", page)
+
+        topic = guide.GUIDE["Python"]["Beginner"][0][0]
+        tick = {"skill": "Python", "level": "Beginner", "topic": topic}
+        self.assertNotIn("Ticked off", page)
+        for _ in range(2):  # twice is the same as once
+            page = html.unescape(self.post(client, "/plan/tick", done="1", **tick))
+        self.assertIn("Ticked off (1)", page)
+        self.assertNotIn("Ticked off", self.post(client, "/plan/tick", done="", **tick))
+        self.post(client, "/plan/tick", done="1", **{**tick, "topic": "Nonsense"})
+        self.assertEqual(self.last.status_code, 400)
+
+        self.post(client, "/skills", name="Python", level="Advanced")
+        self.assertNotIn('data-skill="Python"', client.get("/plan").text)
+        for skill, level in next(needs for name, _, needs in seed.ROLES if name == "Machine Learning Engineer").items():
+            self.post(client, "/skills", name=skill, level=level)
+        self.assertIn("You made it across", client.get("/plan").text)
+
     def test_each_skill_has_its_own_card(self):
         client = self.client()
         role = self.sql("SELECT role_id FROM job_roles WHERE role_name = 'AI Engineer'")[0][0]
@@ -771,10 +842,13 @@ class Upgrade(unittest.TestCase):
         with mock.patch.object(db, "PATH", Path(folder.name) / "old.db"):
             db.init()
             run("INSERT INTO users (name, email, password, registration_date) VALUES ('Old', 'o@x.co', 'x', '2020-01-01')",
-                "ALTER TABLE users DROP COLUMN is_guest", "ALTER TABLE skills DROP COLUMN quizzed")  # as made by the first version
+                "ALTER TABLE users DROP COLUMN is_guest", "ALTER TABLE skills DROP COLUMN quizzed",
+                "ALTER TABLE users DROP COLUMN hours", "DROP TABLE ticks")  # as made by the first version
             db.init()
             self.assertEqual(names(), {"Old": 0})
             self.assertEqual(run("SELECT quizzed FROM skills"), [])
+            self.assertEqual(run("SELECT hours FROM users"), [(0,)])
+            self.assertEqual(run("SELECT * FROM ticks"), [])
             run(add + "(7, 'Idle', 'g7', '', '2020-01-01', 1), (8, 'Back', 'g8', '', '2020-01-01', 1),"
                       " (9, 'New', 'g9', '', date('now', 'localtime'), 1)",
                 "INSERT INTO activity_log (user_id, action, detail, ip) VALUES (8, 'saved skill', '', '')")

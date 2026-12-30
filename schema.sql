@@ -10,7 +10,8 @@ CREATE TABLE users (
     career_interest VARCHAR(150) NOT NULL DEFAULT '',
     registration_date DATE NOT NULL DEFAULT (date('now', 'localtime')),
     is_admin INTEGER NOT NULL DEFAULT 0,
-    is_guest INTEGER NOT NULL DEFAULT 0  -- someone using the site without an account
+    is_guest INTEGER NOT NULL DEFAULT 0,  -- someone using the site without an account
+    hours INTEGER NOT NULL DEFAULT 0  -- a week, for the study plan. 0 until they say
 );
 
 CREATE TABLE skills (
@@ -67,6 +68,15 @@ CREATE TABLE recommendations (
     status VARCHAR(50) NOT NULL DEFAULT 'Recommended' CHECK (status IN ('Recommended', 'In progress', 'Completed')),
     is_current INTEGER NOT NULL DEFAULT 1,
     UNIQUE (user_id, course_id)
+);
+
+-- What someone has ticked off in their study plan
+CREATE TABLE ticks (
+    user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+    skill_name VARCHAR(100) NOT NULL,
+    level VARCHAR(50) NOT NULL,
+    topic TEXT NOT NULL,
+    PRIMARY KEY (user_id, skill_name, level, topic)
 );
 
 CREATE TABLE activity_log (

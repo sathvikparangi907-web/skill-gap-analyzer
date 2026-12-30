@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Study plan{% endblock %}
+{% block view %}courses{% endblock %}
+{% macro tick(part, text, done) %}
+<form method="post" action="{{ url_for('tick') }}#plan">
+  {{ csrf() }}<input type="hidden" name="skill" value="{{ part.skill }}"><input type="hidden" name="level" value="{{ part.level }}"><input type="hidden" name="topic" value="{{ text }}">
+  <button class="tick" name="done" value="{{ '' if done else '1' }}" aria-label="{{ 'Untick' if done else 'Tick off' }}: {{ text }}">{{ '✓' if done }}</button>
+</form>
+{% endmacro %}
+{% macro week_block(week, number) %}
+<section class="week">
+  <h2>{{ 'Next 7 days' if number == 1 else 'Week ' ~ number }}</h2>
+  <p class="soft">{{ week.start|day }} to {{ week.end|day }}</p>
+  {% for part in week.parts %}
+  <div data-skill="{{ part.skill }}" data-level="{{ part.rank }}">
+    <h3><a href="{{ url_for('learn', name=part.skill) if part.skill in GUIDE else url_for('courses') }}">{{ part.skill }}</a>, {{ part.level }}</h3>
+    {% if part.reason %}<p class="soft">Needed for {{ part.reason }}</p>{% endif %}
+    <ul class="plain">
+      {% for item in part['items'] %}
+      <li>{% if item.kind in ('learn', 'build') %}{{ tick(part, item.text, false) }}<span>{{ 'Build this: ' if item.kind == 'build' }}{{ item.text }}{{ ' (carry on)' if item.again }}</span>
+        {% elif item.kind == 'quiz' %}<a href="{{ url_for('quiz', name=part.skill) }}">{{ item.text }}</a>
+        {% else %}<span>{{ item.text }}{{ ' (carry on)' if item.again }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+{% endmacro %}
+{% block main %}
+<section class="panel side wide" data-panel>
+  {% if not steps %}
+  <h1>You made it across</h1>
+  <p>You have every skill at the level {{ analysis.role_name }} asks for, so there's nothing left to plan.</p>
+  <p><a class="button" href="{{ url_for('jobs') }}">Try another job</a></p>
+  {% else %}
+  <h1>{{ 'Finish by ' ~ finish if weeks else 'Plan your way to ' ~ analysis.role_name }}</h1>
+  {% if weeks %}<p>That's {{ weeks|length }} week{{ 's' if weeks|length != 1 }} to {{ analysis.role_name }}, starting today. Tick things off as you go. If you fall behind, the date moves.</p>
+  {% else %}<p>Say how much time you have, and you'll get a plan for each week and a finish date.</p>{% endif %}
+  <form class="row" method="post">
+    {{ csrf() }}
+    <label>Hours a week <input name="hours" type="number" min="1" max="60" value="{{ g.user.hours or 10 }}" required></label>
+    <button{{ ' class=minor' if weeks }}>{{ 'Change my hours' if weeks else 'Make my plan' }}</button>
+  </form>
+  {% if weeks %}
+  <p class="soft">The times are an estimate: about {{ topic_hours[0] }} hours for a Beginner topic, {{ topic_hours[1] }} for Intermediate and {{ topic_hours[2] }} for Advanced, with practice.</p>
+  <div class="weeks" id="plan">
+    {% for week in weeks[:4] %}{{ week_block(week, loop.index) }}{% endfor %}
+    {% if weeks|length > 4 %}
+    <details><summary>See the other {{ weeks|length - 4 }} week{{ 's' if weeks|length != 5 }}</summary>
+      <div class="weeks">{% for week in weeks[4:] %}{{ week_block(week, loop.index + 4) }}{% endfor %}</div>
+    </details>
+    {% endif %}
+    {% if ticked %}
+    <details><summary>Ticked off ({{ ticked|length }})</summary>
+      <ul class="plain">{% for t in ticked %}<li>{{ tick({'skill': t.skill_name, 'level': t.level}, t.topic, true) }}<span>{{ t.topic }} <span class="soft">{{ t.skill_name }}, {{ t.level }}</span></span></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

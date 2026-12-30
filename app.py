@@ -4,7 +4,7 @@ import os
 import random
 import secrets
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import click
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
@@ -14,6 +14,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db as database
+import study
 from admin import admin
 from analysis import LEVELS, RANK, SKILLS, canonical, closest_jobs, extract_skills, gap, recommend, resume_text
 from db import db, log, row, rows
@@ -57,6 +58,7 @@ def csrf():
 
 app.jinja_env.globals.update(LEVELS=LEVELS, GUIDE=GUIDE)
 app.jinja_env.filters["when"] = lambda text: f"{datetime.fromisoformat(text):%d %b %Y, %H:%M}"
+app.jinja_env.filters["day"] = lambda day: f"{day.day} {day:%b}"
 
 
 # --- Every request -------------------------------------------------------
@@ -348,6 +350,45 @@ def courses():
     if not (latest := latest_analysis()):
         return redirect(url_for("jobs"))
     return render_template("courses.html", analysis=latest, plan=course_plan(latest))
+
+
+@app.route("/plan", methods=["GET", "POST"])
+def plan():
+    """What to study each week, and when the user's job is in reach. Worked out afresh from today each time."""
+    if not (latest := latest_analysis()):
+        return redirect(url_for("jobs"))
+    if request.method == "POST":
+        hours = request.form.get("hours", "")
+        if hours.isdecimal() and len(hours) < 3 and 1 <= int(hours) <= 60:
+            with db():
+                db().execute("UPDATE users SET hours = ? WHERE user_id = ?", (int(hours), g.user["user_id"]))
+                log("made study plan", latest["role_name"])
+        else:
+            flash("Enter a number of hours between 1 and 60.", "error")
+        return redirect(url_for("plan"))
+    steps = study.steps(latest["skills"], {s["skill_name"].casefold(): RANK[s["skill_level"]] for s in user_skills()})
+    current = {(skill, LEVELS[rank - 1]) for skill, rank, _ in steps}
+    ticked = [t for t in rows("SELECT * FROM ticks WHERE user_id = ? ORDER BY rowid", g.user["user_id"])
+              if (t["skill_name"], t["level"]) in current]
+    weeks = g.user["hours"] and study.weeks(steps, {(t["skill_name"], t["level"], t["topic"]) for t in ticked},
+                                            g.user["hours"], date.today())
+    return render_template("plan.html", analysis=latest, steps=steps, weeks=weeks, ticked=ticked,
+                           topic_hours=study.TOPIC_HOURS,
+                           finish=f"{weeks[-1]['end'].day} {weeks[-1]['end']:%B %Y}" if weeks else "")
+
+
+@app.post("/plan/tick")
+def tick():
+    """Tick off a topic or project in the plan, or put it back."""
+    skill, level, topic = (request.form.get(name, "") for name in ("skill", "level", "topic"))
+    if skill not in GUIDE or level not in LEVELS or topic not in (*GUIDE[skill][level][0], GUIDE[skill][level][1]):
+        abort(400)
+    with db():
+        db().execute("INSERT OR IGNORE INTO ticks VALUES (?, ?, ?, ?)" if request.form.get("done") else
+                     "DELETE FROM ticks WHERE user_id = ? AND skill_name = ? AND level = ? AND topic = ?",
+                     (g.user["user_id"], skill, level, topic))
+        log("ticked off" if request.form.get("done") else "unticked", f"{skill}, {level}")
+    return redirect(url_for("plan"))
 
 
 @app.get("/learn/<path:name>")

@@ -13,6 +13,7 @@ optional.
 1. **Your skills.** Set your level for each skill, take a short quiz to check it, or upload a resume.
 2. **The gap.** The score is the levels you have divided by the levels the job needs.
 3. **Courses.** For each gap, it suggests courses that take you up to the level the job needs, easiest first.
+4. **The plan.** Say how many hours a week you have, and it sets out what to learn each week and a finish date.
 
 If the job you search for isn't there, it shows the closest ones.
 
