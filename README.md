@@ -6,6 +6,8 @@ stretch of road: the levels you have are lifted into place, and the gaps are mat
 Anyone can use it: press **Start now**, then search for a job or pick one from the city. An account and a resume are both
 optional.
 
+![The home page: a 3D bridge leading to the job you want](docs/home.jpg)
+
 ## How it works
 
 1. **Your skills.** Set your level for each skill, take a short quiz to check it, or upload a resume.
