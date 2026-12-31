@@ -187,7 +187,7 @@ export function createWorld(canvas, labels, onPick) {
 
   // --- Pieces of road
 
-  const outline = foggy(new THREE.MeshBasicMaterial({ color: '#a9cbff', transparent: true, opacity: .75 }));
+  const outline = foggy(new THREE.MeshBasicMaterial()); // solid, so bars that cross don't look brighter where they overlap
   const pane = foggy(new THREE.MeshBasicMaterial({ color: '#8fb8ff', transparent: true, opacity: .16, depthWrite: false }));
   const hotOutline = glow('#ffb040', 2.6);
   const hotPane = new THREE.MeshBasicMaterial({ color: '#ff9a3c', transparent: true, opacity: .4, depthWrite: false });
@@ -440,8 +440,10 @@ export function createWorld(canvas, labels, onPick) {
 
   // --- Drawing
 
-  const composer = new THREE.EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+  const composer = new THREE.EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 }));
   const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), .42, .75, 1);
+  const glowSize = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => glowSize(w / 2, h / 2); // a glow is soft, so half the detail looks the same
   composer.addPass(new THREE.RenderPass(scene, camera));
   composer.addPass(bloom);
   composer.addPass(new THREE.OutputPass());
@@ -457,6 +459,7 @@ export function createWorld(canvas, labels, onPick) {
     fill.intensity = mix(1.5, 2.4, day);
     const light = smooth(.14, .36, day);
     outline.color.lerpColors(PLAN[0], PLAN[1], light); pane.color.copy(outline.color); pane.opacity = mix(.14, .24, light);
+    outline.color.lerp(air.mid.value, .25);
     dome.color.copy(air.mid.value); dome.groundColor.copy(air.sea.value); dome.intensity = hour.skyPower * mix(2.3, 3.6, day);
     litAt = day;
   }
@@ -534,7 +537,6 @@ export function createWorld(canvas, labels, onPick) {
       composer.render();
       return;
     }
-    if (now - before < 12) { wake(); return; } // 60 to 80 frames a second is plenty, even on a faster screen
     const dt = Math.min((now - before) / 1000, .05);
     frames++; spent += Math.min(now - before, 1000); // a pause, such as another tab, counts as one slow frame
     before = now;
@@ -544,7 +546,7 @@ export function createWorld(canvas, labels, onPick) {
     composer.render(dt);
     if (spent > 1500) {
       const average = spent / frames;
-      slow = average > 24 ? slow + 1 : 0;
+      slow = average > 21 ? slow + 1 : 0; // under 48 frames a second
       frames = spent = 0;
       if (slow === 2 || average > 150) { slow = 0; lighten(average); }
     }
@@ -552,7 +554,7 @@ export function createWorld(canvas, labels, onPick) {
   }
   function lighten(average) { // too slow for this computer: draw fewer pixels, then only when something changes
     const ratio = renderer.getPixelRatio();
-    if (ratio > .7) {
+    if (ratio > 1 || (ratio > .7 && average > 24)) {
       detail(ratio > 1 && average < 60 ? 1 : .7);
       bloom.enabled = renderer.getPixelRatio() === 1;
       resize();

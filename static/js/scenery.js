@@ -126,7 +126,7 @@ export function bakeNoise(renderer) {
 // --- Sky -------------------------------------------------------------------
 
 export function createSky() {
-  return new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: air,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `${SKY}
@@ -157,6 +157,8 @@ export function createSky() {
         gl_FragColor = vec4(c, 1.);
       }`,
   }));
+  sky.renderOrder = 2; // last of the solid things: most of it is behind them
+  return sky;
 }
 
 // --- Sea of fog ------------------------------------------------------------
@@ -198,6 +200,7 @@ export function createFog() {
         gl_FragColor = vec4(mix(c, skyColour(normalize(vec3(d.x, .012, d.z))), far), 1.);
       }`,
   }));
+  sea.renderOrder = 1; // after solid things, so what they cover isn't drawn twice
   group.add(sea);
 
   // Loose banks that drift past the towers.
