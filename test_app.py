@@ -314,7 +314,7 @@ class Site(unittest.TestCase):
         self.assertEqual(self.listed(page), ["Data Scientist"])
 
         page = client.get("/jobs?q=web+designer").text
-        self.assertIn("We don't have \u201cweb designer\u201d yet", html.unescape(page))
+        self.assertIn("web designer\u201d isn't in our list yet", html.unescape(page))
         self.assertEqual(self.listed(page)[:2], ["UI/UX Designer", "Frontend Developer"])
         self.assertNotIn("Data Analyst", self.listed(page))
         self.assertIn("JavaScript, HTML, CSS, React, TypeScript, Git, REST APIs", page)  # to compare them by
@@ -477,13 +477,21 @@ class Site(unittest.TestCase):
         for skill, levels in quiz.QUIZ.items():
             self.assertEqual([len(questions) for questions in levels], [5, 5, 5], skill)
             for questions in levels:  # choosing the longest answer each time mustn't be a way to pass
-                self.assertLess(sum(len(right) > max(map(len, wrong)) for _, right, *wrong in questions), quiz.PASS, skill)
+                seen = [[len(text.replace("`", "")) for text in question[1:]] for question in questions]
+                self.assertLess(sum(right > max(wrong) for right, *wrong in seen), quiz.PASS, skill)
             for question, right, *wrong in sum(levels, []):
                 with self.subTest(skill=skill, question=question):
                     self.assertEqual(len({right, *wrong}), 3)
                     self.assertTrue(all(text == text.strip() != "" for text in (question, right, *wrong)))
                     everything.append((skill, question))
         self.assertEqual(len(everything), len(set(everything)))
+
+    def test_code_is_set_as_code(self):
+        self.assertEqual(app.jinja_env.filters["code"]("Use `<a>` & b"), "Use <code>&lt;a&gt;</code> &amp; b")
+        self.assertEqual(app.jinja_env.filters["code"]('"<b>"'), '<span class="hang">"</span>&lt;b&gt;&#34;')
+        for skill, levels in quiz.QUIZ.items():
+            for text in sum(sum(levels, []), ()):
+                self.assertEqual(text.count("`") % 2, 0, text)
 
     def take(self, client, skill, level, right=5):
         """Answer the quiz for a level, with this many right."""

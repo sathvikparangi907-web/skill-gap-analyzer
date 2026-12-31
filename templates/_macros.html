@@ -4,10 +4,13 @@
 </select>
 {%- endmacro %}
 
+{# How much is left, in words, so nobody has to read it from a colour #}
+{% macro to_go(s) %}{{ s.need - s.have }} level{{ 's' if s.need - s.have != 1 }} to go{% endmacro %}
+
 {% macro state(s) -%}
 {% if s.status == 'met' %}Built to {{ LEVELS[s.need - 1] }}
-{%- elif s.status == 'weak' %}{{ LEVELS[s.have - 1] }}, needs {{ LEVELS[s.need - 1] }}
-{%- else %}Missing, needs {{ LEVELS[s.need - 1] }}{% endif %}
+{%- elif s.status == 'weak' %}{{ to_go(s) }}. You're at {{ LEVELS[s.have - 1] }}, and it needs {{ LEVELS[s.need - 1] }}
+{%- else %}{{ to_go(s) }}. Missing, and it needs {{ LEVELS[s.need - 1] }}{% endif %}
 {%- endmacro %}
 
 {# The 3D bridge drawn flat, for browsers that can't show 3D #}
@@ -33,7 +36,7 @@
 {% macro level_buttons(name, have, page, need=0, key=0) %}
 <form class="skill" method="post" action="{{ url_for('skills') }}" data-live data-level="{{ have }}">
   {{ csrf() }}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="live" value="{{ page }}">
-  <p id="skill-{{ key }}"><strong>{{ name }}</strong>{% if need %} <span>Job needs {{ LEVELS[need - 1] }}</span>{% endif %}</p>
+  <p id="skill-{{ key }}"><strong>{{ name }}</strong>{% if need %} <span data-part="need-{{ name }}">Job needs {{ LEVELS[need - 1] }}, {{ 'done' if have >= need else (need - have) ~ ' to go' }}</span>{% endif %}</p>
   <div class="levels" role="radiogroup" aria-labelledby="skill-{{ key }}">
     {% for text in ['None'] + LEVELS|list %}{% if need or loop.index0 %}
     <label{{ ' class=need' if 0 < loop.index0 <= need }}><input type="radio" name="level" value="{{ text if loop.index0 else '' }}"{{ ' checked' if loop.index0 == have }}><span>{{ text }}</span></label>
@@ -69,6 +72,6 @@
 {% macro delete_box(url, name, warning) %}
 <details>
   <summary aria-label="Delete {{ name }}">Delete</summary>
-  <form method="post" action="{{ url }}">{{ csrf() }}<p>{{ warning }}</p><button class="danger">Delete {{ name }}</button></form>
+  <form method="post" action="{{ url }}">{{ csrf() }}<p>{{ warning }} You can't undo this.</p><button class="danger">Delete {{ name }}</button></form>
 </details>
 {% endmacro %}

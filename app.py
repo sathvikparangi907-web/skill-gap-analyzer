@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 
 import click
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -57,6 +57,18 @@ def csrf():
 
 
 app.jinja_env.globals.update(LEVELS=LEVELS, GUIDE=GUIDE)
+
+
+@app.template_filter()
+def code(text):
+    """Set the parts in `backticks` as code, and hang a quote mark that starts the line."""
+    parts = [Markup("<code>{}</code>").format(part) if number % 2 else escape(part)
+             for number, part in enumerate(text.split("`"))]
+    if text.startswith('"'):
+        parts[0] = Markup('<span class="hang">"</span>') + escape(text.split("`")[0][1:])
+    return Markup("").join(parts)
+
+
 app.jinja_env.filters["when"] = lambda text: f"{datetime.fromisoformat(text):%d %b %Y, %H:%M}"
 app.jinja_env.filters["day"] = lambda day: f"{day.day} {day:%b}"
 

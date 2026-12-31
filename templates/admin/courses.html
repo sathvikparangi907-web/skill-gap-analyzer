@@ -3,12 +3,12 @@
 {% block title %}Manage courses{% endblock %}
 {% block admin %}
 <div class="row apart"><h1>Courses</h1><a class="button" href="{{ url_for('admin.course') }}">Add course</a></div>
-<div class="scroll"><table>
+<div class="stacked"><table>
   <thead><tr><th>Course</th><th>Skill</th><th>Difficulty</th><th>Provider</th><th>Learners</th><th>Delete</th></tr></thead>
   <tbody>
     {% for c in courses %}
     <tr><th scope="row"><a href="{{ url_for('admin.course', course_id=c.course_id) }}">{{ c.course_name }}</a></th>
-      <td>{{ c.skill_covered }}</td><td>{{ c.difficulty }}</td><td>{{ c.provider }}</td><td>{{ c.learners }}</td>
+      <td data-label="Skill">{{ c.skill_covered }}</td><td data-label="Difficulty">{{ c.difficulty }}</td><td data-label="Provider">{{ c.provider }}</td><td data-label="Learners">{{ c.learners }}</td>
       <td>{{ delete_box(url_for('admin.delete', kind='courses', item_id=c.course_id), c.course_name, 'This also removes it from the progress of ' ~ c.learners ~ ' learner' ~ ('' if c.learners == 1 else 's') ~ '.') }}</td></tr>
     {% endfor %}
   </tbody>

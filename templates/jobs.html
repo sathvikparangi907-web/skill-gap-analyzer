@@ -12,9 +12,10 @@
   </div>
   {% if query %}
   <p role="status">
-    {% if found %}{{ jobs|length }} job{{ 's' if jobs|length != 1 }} found for “{{ query }}”.
-    {% elif close %}We don't have “{{ query }}” yet. {{ 'These jobs are' if jobs|length != 1 else 'This job is' }} closest to it.
-    {% else %}We don't have “{{ query }}” yet, and nothing here is close to it. These are all the jobs we have.
+    {% set quoted %}<span class="hang">“</span>{{ query }}”{% endset %}
+    {% if found %}{{ quoted }} matches {{ jobs|length }} job{{ 's' if jobs|length != 1 }}.
+    {% elif close %}{{ quoted }} isn't in our list yet. {{ 'These jobs are' if jobs|length != 1 else 'This job is' }} closest to it.
+    {% else %}{{ quoted }} isn't in our list yet, and nothing here is close to it. These are all the jobs we have.
     {% endif %}
     {% if found or close %}<a href="{{ url_for('jobs') }}">Show all jobs</a>{% endif %}
   </p>

@@ -30,7 +30,7 @@ function enter() {
 
 function notice(text) {
   $('main .flash')?.remove();
-  const box = Object.assign(document.createElement('p'), { className: 'flash error', textContent: text });
+  const box = Object.assign(document.createElement('p'), { className: 'flash error', textContent: `Problem: ${text}` });
   box.setAttribute('role', 'alert');
   $('main').prepend(box);
 }

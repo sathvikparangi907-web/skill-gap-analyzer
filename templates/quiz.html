@@ -20,10 +20,10 @@
   <h2>Your answers</h2>
   <ol class="marked">
     {% for question, right, answer in marked %}
-    <li><h3>{{ question }}</h3>
-      <p>{{ answer or 'No answer' }}</p>
+    <li><h3>{{ question|code }}</h3>
+      <p>{{ (answer or 'No answer')|code }}</p>
       {% if answer == right %}<p class="soft">Right</p>
-      {% else %}<p class="due">Not right</p>{% if passed %}<p>Right answer: {{ right }}</p>{% endif %}{% endif %}</li>
+      {% else %}<p class="due">Not right</p>{% if passed %}<p>Right answer: {{ right|code }}</p>{% endif %}{% endif %}</li>
     {% endfor %}
   </ol>
   {% if not passed %}<p class="soft">You'll see the right answers once you pass.</p>{% endif %}
@@ -36,8 +36,8 @@
     {% for question, options in questions %}
     {% set number = loop.index0 %}
     <fieldset>
-      <legend>{{ loop.index }}. {{ question }}</legend>
-      {% for option in options %}<label><input type="radio" name="q{{ number }}" value="{{ option }}" required><span>{{ option }}</span></label>
+      <legend>{{ loop.index }}. {{ question|code }}</legend>
+      {% for option in options %}<label><input type="radio" name="q{{ number }}" value="{{ option }}" required><span>{{ option|code }}</span></label>
       {% endfor %}
     </fieldset>
     {% endfor %}

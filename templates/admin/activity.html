@@ -2,8 +2,8 @@
 {% block title %}Activity{% endblock %}
 {% block admin %}
 <div class="stack"><h1>Activity</h1><p>The latest 200 events.</p></div>
-<div class="scroll"><table>
+<div class="stacked"><table>
   <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th><th>Address</th></tr></thead>
-  <tbody>{% for e in entries %}<tr><td>{{ e.created_at|when }}</td><td>{{ 'Guest ' ~ e.user_id if e.is_guest else e.email or 'Not known' }}</td><td>{{ e.action|capitalize }}</td><td>{{ e.detail }}</td><td>{{ e.ip }}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for e in entries %}<tr><td data-label="Time">{{ e.created_at|when }}</td><td data-label="User">{{ 'Guest ' ~ e.user_id if e.is_guest else e.email or 'Not known' }}</td><td data-label="Action">{{ e.action|capitalize }}</td><td data-label="Detail">{{ e.detail }}</td><td data-label="Address"><code>{{ e.ip }}</code></td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

@@ -40,7 +40,7 @@
 </header>
 <main id="main" tabindex="-1" data-view="{{ view }}">
   {% for category, message in get_flashed_messages(with_categories=true) %}
-  <p class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  <p class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{% if category == 'error' %}<strong>Problem:</strong> {% endif %}{{ message }}</p>
   {% endfor %}
   {% block main %}{% endblock %}
   <script type="application/json" id="state" data-part="state">{{ scene|tojson }}</script>

@@ -54,6 +54,7 @@
       <details><summary>Look at these steps again</summary>{{ steps(level, learn, build, ready, courses) }}</details>
       {% else %}
       <h2>Reach {{ level }}</h2>
+      {% if rank == have + 1 and rank <= need %}<p class="due">Start here</p>{% endif %}
       {% if 0 < need < rank %}<p class="due">{{ role }} doesn't ask for this level. It's here if you want to go further.</p>{% endif %}
       {{ steps(level, learn, build, ready, courses) }}
       {% if rank == have + 1 %}

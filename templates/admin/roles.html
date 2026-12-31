@@ -3,11 +3,11 @@
 {% block title %}Manage job roles{% endblock %}
 {% block admin %}
 <div class="row apart"><h1>Job roles</h1><a class="button" href="{{ url_for('admin.role') }}">Add job role</a></div>
-<div class="scroll"><table>
+<div class="stacked"><table>
   <thead><tr><th>Role</th><th>Description</th><th>Skills</th><th>Delete</th></tr></thead>
   <tbody>
     {% for r in roles %}
-    <tr><th scope="row"><a href="{{ url_for('admin.role', role_id=r.role_id) }}">{{ r.role_name }}</a></th><td>{{ r.description }}</td><td>{{ r.skills }}</td>
+    <tr><th scope="row"><a href="{{ url_for('admin.role', role_id=r.role_id) }}">{{ r.role_name }}</a></th><td data-label="Description">{{ r.description }}</td><td data-label="Skills">{{ r.skills }}</td>
       <td>{{ delete_box(url_for('admin.delete', kind='roles', item_id=r.role_id), r.role_name, "This also deletes every user's results for this role.") }}</td></tr>
     {% endfor %}
   </tbody>
